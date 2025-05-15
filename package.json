@@ -1,0 +1,31 @@
+{
+  "name": "kookmin-lineup-notes",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript notes and helpers for tracking the Kookmin University festival lineup (day, artists, favourites).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:watch": "node --test --watch \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "typescript",
+    "lineup",
+    "festival",
+    "notes"
+  ],
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
