@@ -23,3 +23,24 @@ export const MIN_DAY = 1;
 
 /** Highest festival day that can be described by a {@link Lineup}. */
 export const MAX_DAY = 5;
+
+/**
+ * Collapses internal whitespace and trims the edges of an artist name.
+ *
+ * @param raw - Artist name as typed by a human.
+ * @returns The canonical, single-spaced form of the name.
+ */
+export function normalizeName(raw: string): string {
+  return raw.trim().replace(/\s+/g, ' ');
+}
+
+/**
+ * Builds a validated {@link Lineup} for one festival day.
+ *
+ * @param day - Festival day number, an integer between {@link MIN_DAY} and {@link MAX_DAY}.
+ * @param artists - Artist names for that day; blank entries are ignored.
+ * @param favoriteName - Optional name of the favourite act (matched after normalisation).
+ * @throws {RangeError} If `day` is out of range or no artist name survives normalisation.
+ * @throws {TypeError} If an argument has the wrong type.
+ * @throws {Error} If two artists normalise to the same name.
+ */
