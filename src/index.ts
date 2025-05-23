@@ -44,3 +44,52 @@ export function normalizeName(raw: string): string {
  * @throws {TypeError} If an argument has the wrong type.
  * @throws {Error} If two artists normalise to the same name.
  */
+export function createLineup(
+  day: number,
+  artists: readonly string[],
+  favoriteName?: string,
+): Lineup {
+  if (!Number.isInteger(day)) {
+    throw new TypeError(`day must be an integer, received ${describe(day)}`);
+  }
+  if (day < MIN_DAY || day > MAX_DAY) {
+    throw new RangeError(
+      `day must be between ${MIN_DAY} and ${MAX_DAY}, received ${day}`,
+    );
+  }
+  if (!Array.isArray(artists)) {
+    throw new TypeError(`artists must be an array, received ${describe(artists)}`);
+  }
+
+  const names = artists
+    .map((artist) => {
+      if (typeof artist !== 'string') {
+        throw new TypeError(`artist names must be strings, received ${describe(artist)}`);
+      }
+      return normalizeName(artist);
+    })
+    .filter((name) => name.length > 0);
+
+  if (names.length === 0) {
+    throw new RangeError('lineup must contain at least one artist');
+  }
+
+  const seen = new Set<string>();
+  for (const name of names) {
+    const key = name.toLowerCase();
+    if (seen.has(key)) {
+      throw new Error(`duplicate artist in lineup: ${name}`);
+    }
+    seen.add(key);
+  }
+
+  const favorite = favoriteName === undefined ? undefined : normalizeName(favoriteName);
+
+  return {
+    day,
+    artists: names.map((name) => ({
+      name,
+      favorite: favorite !== undefined && favorite.toLowerCase() === name.toLowerCase(),
+    })),
+  };
+}
