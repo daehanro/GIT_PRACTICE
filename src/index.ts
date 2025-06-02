@@ -93,3 +93,13 @@ export function createLineup(
     })),
   };
 }
+
+/**
+ * Returns the favourite act of a lineup, if one was marked.
+ *
+ * @param lineup - A lineup produced by {@link createLineup}.
+ * @returns The favourite artist, or `undefined` when none is marked.
+ */
+export function findFavorite(lineup: Lineup): Artist | undefined {
+  return lineup.artists.find((artist) => artist.favorite);
+}
