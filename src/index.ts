@@ -103,3 +103,29 @@ export function createLineup(
 export function findFavorite(lineup: Lineup): Artist | undefined {
   return lineup.artists.find((artist) => artist.favorite);
 }
+
+/**
+ * Renders a lineup as a single human-readable line.
+ *
+ * @param lineup - A lineup produced by {@link createLineup}.
+ * @returns A summary such as `Day 1: 빈지노, 키스오브라이프, 최예나 (favourite: 최예나)`.
+ */
+export function formatLineup(lineup: Lineup): string {
+  const names = lineup.artists
+    .map((artist) => (artist.favorite ? `${artist.name}*` : artist.name))
+    .join(', ');
+  const favorite = findFavorite(lineup);
+  const suffix = favorite === undefined ? '' : ` (favourite: ${favorite.name})`;
+  return `Day ${lineup.day}: ${names}${suffix}`;
+}
+
+/** Produces a short, safe description of an unexpected value for error messages. */
+function describe(value: unknown): string {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'an array';
+  }
+  return `${typeof value} (${String(value)})`;
+}
