@@ -78,3 +78,20 @@ describe('createLineup', () => {
     assert.throws(() => createLineup(1, ['Beenzino', 'beenzino']), /duplicate artist/);
   });
 });
+
+describe('formatLineup', () => {
+  it('marks the favourite with an asterisk and appends a suffix', () => {
+    const lineup = createLineup(1, ['빈지노', '키스오브라이프', '최예나'], '최예나');
+
+    assert.equal(
+      formatLineup(lineup),
+      'Day 1: 빈지노, 키스오브라이프, 최예나* (favourite: 최예나)',
+    );
+  });
+
+  it('omits the suffix when no favourite is marked', () => {
+    const lineup = createLineup(2, ['빈지노']);
+
+    assert.equal(formatLineup(lineup), 'Day 2: 빈지노');
+  });
+});
