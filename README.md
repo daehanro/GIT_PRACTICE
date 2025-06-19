@@ -3,3 +3,72 @@
 
 국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나  
 저는 최예나 좋아합니다.
+
+---
+
+## 프로젝트 소개 (About)
+
+국민대 축제 라인업을 기록하고 다루기 위한 TypeScript 노트 프로젝트입니다.
+README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** 이며, 구조·스크립트·사용법은
+항상 이 문서를 기준으로 갱신합니다.
+
+- 언어: TypeScript (Node.js 22.18+ 네이티브 타입 스트리핑으로 실행)
+- 테스트: `node:test` + `node:assert/strict` (외부 의존성 없음)
+- 모듈 형식: ESM (`"type": "module"`)
+
+## 디렉터리 구조 (Layout)
+
+```text
+.
+├── README.md          # 프로젝트 소개 및 사용법 (source of truth)
+├── CHANGELOG.md       # 변경 이력 (Keep a Changelog 형식)
+├── package.json       # 메타데이터와 npm 스크립트
+├── tsconfig.json      # strict TypeScript 설정 (noEmit)
+├── src/
+│   └── index.ts       # 핵심 도메인 로직
+└── tests/
+    └── index.test.ts  # 단위 테스트
+```
+
+## 시작하기 (Getting started)
+
+```bash
+npm test          # 전체 단위 테스트 실행
+npm run test:watch  # 파일 변경을 감시하며 테스트 실행
+npm run typecheck   # 타입 검사만 수행 (tsc --noEmit)
+```
+
+별도의 설치 과정은 필요하지 않습니다. `npm test` 는 Node.js 내장 테스트 러너를 사용합니다.
+
+## 사용 예시 (Usage)
+
+```ts
+import { createLineup, findFavorite, formatLineup } from './src/index.ts';
+
+const lineup = createLineup(1, ['빈지노', '키스오브라이프', '최예나'], '최예나');
+
+findFavorite(lineup); // { name: '최예나', favorite: true }
+formatLineup(lineup);
+// 'Day 1: 빈지노, 키스오브라이프, 최예나* (favourite: 최예나)'
+```
+
+## 공개 API
+
+| 이름 | 설명 |
+| --- | --- |
+| `createLineup(day, artists, favoriteName?)` | 하루치 라인업을 검증하고 생성합니다. |
+| `normalizeName(raw)` | 아티스트 이름의 공백을 정리합니다. |
+| `findFavorite(lineup)` | 즐겨찾기로 표시된 아티스트를 반환합니다. |
+| `formatLineup(lineup)` | 라인업을 한 줄 문자열로 렌더링합니다. |
+| `MIN_DAY` / `MAX_DAY` | 허용되는 축제 일차 범위 (1 ~ 5) |
+
+## 입력 검증 규칙
+
+- `day` 는 `1` 이상 `5` 이하의 정수여야 합니다. (정수가 아니면 `TypeError`, 범위를 벗어나면 `RangeError`)
+- `artists` 는 문자열 배열이어야 하며, 공백만 있는 항목은 무시됩니다. 유효한 이름이 하나도 없으면 `RangeError` 입니다.
+- 같은 이름(대소문자 구분 없음)이 두 번 이상 등장하면 오류가 발생합니다.
+- `favoriteName` 은 이름 정규화 후 대소문자를 구분하지 않고 매칭됩니다.
+
+## 변경 이력
+
+자세한 내용은 [CHANGELOG.md](./CHANGELOG.md) 를 참고하세요.
