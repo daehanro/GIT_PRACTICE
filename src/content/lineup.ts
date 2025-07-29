@@ -21,3 +21,24 @@ export const LINEUP_ENTRIES: readonly LineupEntry[] = [
     favorite: '최예나',
   },
 ];
+
+/**
+ * Looks up the README row for a festival day.
+ *
+ * @param day - Festival day number, must be an integer.
+ * @param entries - Rows to search; defaults to {@link LINEUP_ENTRIES}.
+ * @returns The matching row, or `undefined` when the day is not listed.
+ * @throws {TypeError} If `day` is not an integer or `entries` is not an array.
+ */
+export function findLineupEntry(
+  day: number,
+  entries: readonly LineupEntry[] = LINEUP_ENTRIES,
+): LineupEntry | undefined {
+  if (!Number.isInteger(day)) {
+    throw new TypeError(`day must be an integer, received ${describeValue(day)}`);
+  }
+  if (!Array.isArray(entries)) {
+    throw new TypeError(`entries must be an array, received ${describeValue(entries)}`);
+  }
+  return entries.find((entry) => entry !== null && typeof entry === 'object' && entry.day === day);
+}
