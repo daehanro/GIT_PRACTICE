@@ -78,3 +78,11 @@ export function lineupStatement(entry: LineupEntry): string {
 
   return `${LINEUP_PREFIX} ${entry.day}${DAY_SUFFIX} ${names.join(', ')}`;
 }
+
+/**
+ * Renders the Korean favourite sentence for a lineup row.
+ *
+ * @param favorite - Favourite artist name, or `null` when none is highlighted.
+ * @returns A sentence such as `저는 최예나 좋아합니다.`, or an empty string for `null`/blank input.
+ * @throws {TypeError} If `favorite` is neither a string nor `null`.
+ */
