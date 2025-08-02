@@ -86,3 +86,27 @@ export function lineupStatement(entry: LineupEntry): string {
  * @returns A sentence such as `저는 최예나 좋아합니다.`, or an empty string for `null`/blank input.
  * @throws {TypeError} If `favorite` is neither a string nor `null`.
  */
+export function favoriteStatement(favorite: string | null): string {
+  if (favorite === null) {
+    return '';
+  }
+  if (typeof favorite !== 'string') {
+    throw new TypeError(`favorite must be a string or null, received ${describeValue(favorite)}`);
+  }
+  const name = favorite.trim().replace(/\s+/g, ' ');
+  if (name.length === 0) {
+    return '';
+  }
+  return `저는 ${name} 좋아합니다.`;
+}
+
+/** Produces a short, safe description of an unexpected value for error messages. */
+function describeValue(value: unknown): string {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'an array';
+  }
+  return `${typeof value} (${String(value)})`;
+}
