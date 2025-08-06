@@ -21,3 +21,12 @@ export const PROFILE: Profile = {
  * @returns The greeting line followed by the introduction line.
  * @throws {TypeError} If `profile` is not an object or a field is not a non-blank string.
  */
+export function profileLines(profile: Profile = PROFILE): string[] {
+  if (profile === null || typeof profile !== 'object' || Array.isArray(profile)) {
+    throw new TypeError(`profile must be an object, received ${describeValue(profile)}`);
+  }
+  return [
+    requireText(profile.greeting, 'profile.greeting'),
+    requireText(profile.introduction, 'profile.introduction'),
+  ];
+}
