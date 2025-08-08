@@ -42,3 +42,14 @@ function requireText(value: unknown, label: string): string {
   }
   return text;
 }
+
+/** Produces a short, safe description of an unexpected value for error messages. */
+function describeValue(value: unknown): string {
+  if (value === null) {
+    return 'null';
+  }
+  if (Array.isArray(value)) {
+    return 'an array';
+  }
+  return `${typeof value} (${String(value)})`;
+}
