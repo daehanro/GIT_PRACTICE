@@ -4,6 +4,9 @@
  * Everything here is pure: no I/O, no globals, no hidden state. The module is
  * written with erasable TypeScript syntax only, so it runs directly on Node.js
  * (>=22.18) through native type stripping as well as through `tsc --noEmit`.
+ *
+ * The human-facing Korean copy from `README.md` lives in typed modules under
+ * `src/content/` and is re-exported here so consumers only need one entry point.
  */
 
 /** A single act in a festival lineup, together with a personal favourite flag. */
