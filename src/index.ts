@@ -9,6 +9,21 @@
  * `src/content/` and is re-exported here so consumers only need one entry point.
  */
 
+import { LINEUP_ENTRIES, favoriteStatement, lineupStatement } from './content/lineup.ts';
+import { PROFILE, profileLines } from './content/profile.ts';
+import type { FestivalContent, LineupEntry } from './content/types.ts';
+
+export type { FestivalContent, LineupEntry, Profile } from './content/types.ts';
+export {
+  DAY_SUFFIX,
+  LINEUP_ENTRIES,
+  LINEUP_PREFIX,
+  favoriteStatement,
+  findLineupEntry,
+  lineupStatement,
+} from './content/lineup.ts';
+export { PROFILE, profileLines } from './content/profile.ts';
+
 /** A single act in a festival lineup, together with a personal favourite flag. */
 export type Artist = {
   readonly name: string;
