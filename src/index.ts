@@ -137,6 +137,109 @@ export function formatLineup(lineup: Lineup): string {
   return `Day ${lineup.day}: ${names}${suffix}`;
 }
 
+/**
+ * Structured copy of the README introduction and lineup rows.
+ *
+ * `README.md` stays the single source of truth for the prose; these modules
+ * mirror it so the same text can be validated and rendered programmatically.
+ */
+export const CONTENT: FestivalContent = {
+  profile: PROFILE,
+  lineup: LINEUP_ENTRIES,
+};
+
+/**
+ * Validates one README lineup row and turns it into a domain {@link Lineup}.
+ *
+ * @param entry - Structured row with `day`, `artists` and an optional `favorite`.
+ * @returns A validated lineup produced by {@link createLineup}.
+ * @throws {TypeError} If the row or any of its fields has the wrong type.
+ * @throws {RangeError} If the day is out of range or no artist name survives.
+ * @throws {Error} If two artists normalise to the same name.
+ */
+export function lineupFromEntry(entry: LineupEntry): Lineup {
+  if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+    throw new TypeError(`lineup entry must be an object, received ${describe(entry)}`);
+  }
+  const { day, artists, favorite } = entry;
+  if (favorite !== null && favorite !== undefined && typeof favorite !== 'string') {
+    throw new TypeError(
+      `favorite must be a string or null, received ${describe(favorite)}`,
+    );
+  }
+  return createLineup(day, artists, favorite ?? undefined);
+}
+
+/**
+ * Validates every README lineup row and returns the resulting lineups in order.
+ *
+ * @param entries - Rows to validate; defaults to {@link CONTENT}.lineup.
+ * @returns Validated lineups, one per row.
+ * @throws {TypeError} If `entries` is not an array or a row has the wrong type.
+ * @throws {RangeError} If a row describes an unsupported day or an empty lineup.
+ * @throws {Error} If a row repeats an artist or two rows share a festival day.
+ */
+export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup): Lineup[] {
+  if (!Array.isArray(entries)) {
+    throw new TypeError(`entries must be an array, received ${describe(entries)}`);
+  }
+
+  const lineups: Lineup[] = [];
+  const seenDays = new Set<number>();
+  for (const entry of entries) {
+    const lineup = lineupFromEntry(entry);
+    if (seenDays.has(lineup.day)) {
+      throw new Error(`duplicate festival day in content: ${lineup.day}`);
+    }
+    seenDays.add(lineup.day);
+    lineups.push(lineup);
+  }
+  return lineups;
+}
+
+/**
+ * Renders the structured README copy as the plain-text Korean introduction block.
+ *
+ * The output mirrors the top of `README.md` (profile lines, a blank line, then
+ * one lineup sentence plus the favourite sentence per day) after normalising
+ * names and validating every row.
+ *
+ * @param content - Content to render; defaults to {@link CONTENT}.
+ * @returns Newline-separated Korean copy matching the README block.
+ * @throws {TypeError} If `content` or any nested field has the wrong type.
+ * @throws {RangeError} If a lineup row is empty or uses an unsupported day.
+ * @throws {Error} If a row repeats an artist or a festival day appears twice.
+ */
+export function formatContent(content: FestivalContent = CONTENT): string {
+  if (content === null || typeof content !== 'object' || Array.isArray(content)) {
+    throw new TypeError(`content must be an object, received ${describe(content)}`);
+  }
+  const profile = profileLines(content.profile);
+  if (!Array.isArray(content.lineup)) {
+    throw new TypeError(`content.lineup must be an array, received ${describe(content.lineup)}`);
+  }
+
+  const lineups = createLineups(content.lineup);
+  const lines: string[] = [...profile];
+  if (lineups.length > 0) {
+    lines.push('');
+    for (const lineup of lineups) {
+      const favorite = findFavorite(lineup);
+      lines.push(
+        lineupStatement({
+          day: lineup.day,
+          artists: lineup.artists.map((artist) => artist.name),
+          favorite: favorite === undefined ? null : favorite.name,
+        }),
+      );
+      if (favorite !== undefined) {
+        lines.push(favoriteStatement(favorite.name));
+      }
+    }
+  }
+  return lines.join('\n');
+}
+
 /** Produces a short, safe description of an unexpected value for error messages. */
 function describe(value: unknown): string {
   if (value === null) {
