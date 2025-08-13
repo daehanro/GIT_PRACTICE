@@ -67,3 +67,21 @@ describe('LINEUP_ENTRIES content', () => {
     assert.equal(LINEUP_PREFIX, '국민대 라인업');
   });
 });
+
+describe('findLineupEntry', () => {
+  it('returns undefined for a day that is not listed', () => {
+    assert.equal(findLineupEntry(2), undefined);
+  });
+
+  it('rejects a non-integer day', () => {
+    assert.throws(() => findLineupEntry(1.5), TypeError);
+    assert.throws(() => findLineupEntry(Number.NaN), TypeError);
+  });
+
+  it('rejects a non-array entry list', () => {
+    assert.throws(
+      () => findLineupEntry(1, null as unknown as readonly LineupEntry[]),
+      TypeError,
+    );
+  });
+});
