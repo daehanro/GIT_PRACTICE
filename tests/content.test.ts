@@ -50,3 +50,20 @@ describe('PROFILE content', () => {
     assert.throws(() => profileLines({ ...PROFILE, introduction: '   ' }), RangeError);
   });
 });
+
+describe('LINEUP_ENTRIES content', () => {
+  it('mirrors the day 1 lineup from the README', () => {
+    assert.equal(LINEUP_ENTRIES.length, 1);
+    const entry = findLineupEntry(1);
+
+    assert.ok(entry);
+    assert.equal(entry.day, 1);
+    assert.deepEqual(entry.artists, ['빈지노', '키스오브라이프', '최예나']);
+    assert.equal(entry.favorite, '최예나');
+  });
+
+  it('exposes the Korean sentence building blocks', () => {
+    assert.equal(DAY_SUFFIX, '일차');
+    assert.equal(LINEUP_PREFIX, '국민대 라인업');
+  });
+});
