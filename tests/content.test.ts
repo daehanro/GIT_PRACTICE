@@ -85,3 +85,52 @@ describe('findLineupEntry', () => {
     );
   });
 });
+
+describe('lineupStatement', () => {
+  it('renders the Korean lineup sentence', () => {
+    assert.equal(
+      lineupStatement({ day: 1, artists: ['빈지노', '키스오브라이프', '최예나'], favorite: '최예나' }),
+      '국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나',
+    );
+  });
+
+  it('normalises whitespace and drops blank artist names', () => {
+    assert.equal(
+      lineupStatement({ day: 3, artists: ['  Kiss   of Life ', '', '   '], favorite: null }),
+      '국민대 라인업 3일차 Kiss of Life',
+    );
+  });
+
+  it('rejects an invalid entry shape', () => {
+    assert.throws(() => lineupStatement(null as unknown as LineupEntry), TypeError);
+    assert.throws(
+      () => lineupStatement({ day: 1.5, artists: ['빈지노'], favorite: null }),
+      TypeError,
+    );
+    assert.throws(
+      () =>
+        lineupStatement({
+          day: 1,
+          artists: '빈지노' as unknown as readonly string[],
+          favorite: null,
+        }),
+      TypeError,
+    );
+    assert.throws(
+      () =>
+        lineupStatement({
+          day: 1,
+          artists: ['빈지노', 7 as unknown as string],
+          favorite: null,
+        }),
+      TypeError,
+    );
+  });
+
+  it('rejects an entry without any usable artist', () => {
+    assert.throws(
+      () => lineupStatement({ day: 1, artists: ['  ', ''], favorite: null }),
+      RangeError,
+    );
+  });
+});
