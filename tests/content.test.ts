@@ -134,3 +134,41 @@ describe('lineupStatement', () => {
     );
   });
 });
+
+describe('favoriteStatement', () => {
+  it('renders the Korean favourite sentence', () => {
+    assert.equal(favoriteStatement('최예나'), '저는 최예나 좋아합니다.');
+  });
+
+  it('returns an empty string for null or blank input', () => {
+    assert.equal(favoriteStatement(null), '');
+    assert.equal(favoriteStatement('   '), '');
+  });
+
+  it('rejects non-string input', () => {
+    assert.throws(() => favoriteStatement(42 as unknown as string), TypeError);
+  });
+});
+
+describe('README copy preservation', () => {
+  it('keeps the original Korean introduction lines in README.md', () => {
+    assert.match(readme, /^안녕하세요 반갑습니다\.\s*$/m);
+    assert.match(readme, /^저는 대한입니다\.\s*$/m);
+    assert.match(readme, /^국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나\s*$/m);
+    assert.match(readme, /^저는 최예나 좋아합니다\.\s*$/m);
+  });
+
+  it('renders only lines that appear verbatim in README.md', () => {
+    for (const line of formatContent().split('\n')) {
+      if (line.length === 0) {
+        continue;
+      }
+      assert.ok(readme.includes(line), `README.md is missing the line: ${line}`);
+    }
+  });
+
+  it('derives the default content object from the content modules', () => {
+    assert.equal(CONTENT.profile, PROFILE);
+    assert.equal(CONTENT.lineup, LINEUP_ENTRIES);
+  });
+});
