@@ -8,6 +8,7 @@ import {
   createLineup,
   createLineups,
   findFavorite,
+  formatContent,
   formatLineup,
   normalizeName,
 } from '../src/index.ts';
