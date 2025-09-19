@@ -10,6 +10,7 @@ import {
   findFavorite,
   formatContent,
   formatLineup,
+  lineupFromEntry,
   normalizeName,
 } from '../src/index.ts';
 
