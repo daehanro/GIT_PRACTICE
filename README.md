@@ -25,7 +25,11 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 ├── package.json       # 메타데이터와 npm 스크립트
 ├── tsconfig.json      # strict TypeScript 설정 (noEmit)
 ├── src/
-│   └── index.ts       # 핵심 도메인 로직
+│   ├── index.ts       # 핵심 도메인 로직 + 구조화 콘텐츠 공개 진입점
+│   └── content/
+│       ├── types.ts   # Profile / LineupEntry / FestivalContent 인터페이스
+│       ├── profile.ts # README 자기소개 문구 (PROFILE, profileLines)
+│       └── lineup.ts  # README 라인업 문구 (LINEUP_ENTRIES, 문장 렌더러)
 └── tests/
     └── index.test.ts  # 단위 테스트
 ```
