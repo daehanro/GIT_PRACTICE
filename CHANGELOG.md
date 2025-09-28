@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documentation
 - `README.md` keeps describing the project and now documents the layout and the available npm scripts.
+- `README.md` documents the `src/content/` layout, the structured README content example, the expanded API table (including `CONTENT`, `createLineups`, `formatContent`, `lineupFromEntry` and the content helpers) and the content validation rules, while the Korean introduction copy stays unchanged.
 - Initial changelog baseline created.
 
 ## [0.1.0] - 2025-07-26
