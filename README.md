@@ -31,7 +31,8 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 │       ├── profile.ts # README 자기소개 문구 (PROFILE, profileLines)
 │       └── lineup.ts  # README 라인업 문구 (LINEUP_ENTRIES, 문장 렌더러)
 └── tests/
-    └── index.test.ts  # 단위 테스트
+    ├── index.test.ts   # 도메인 로직 단위 테스트
+    └── content.test.ts # 콘텐츠 모듈 및 README 문구 보존 테스트
 ```
 
 ## 시작하기 (Getting started)
