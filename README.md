@@ -57,6 +57,24 @@ formatLineup(lineup);
 // 'Day 1: 빈지노, 키스오브라이프, 최예나* (favourite: 최예나)'
 ```
 
+### 구조화된 README 콘텐츠
+
+README 상단의 한국어 문구는 `src/content/` 아래 타입이 지정된 모듈로도 제공됩니다.
+`README.md` 는 여전히 문구의 단일 진실 공급원이며, 콘텐츠 모듈은 같은 문구를
+검증·렌더링할 수 있도록 구조화한 사본입니다.
+
+```ts
+import { CONTENT, createLineups, formatContent } from './src/index.ts';
+
+CONTENT.profile.greeting; // '안녕하세요 반갑습니다.'
+CONTENT.lineup[0].artists; // ['빈지노', '키스오브라이프', '최예나']
+
+createLineups(); // 검증된 Lineup 배열 (day 1, favourite: 최예나)
+formatContent();
+// '안녕하세요 반갑습니다.\n저는 대한입니다.\n\n
+//  국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나\n저는 최예나 좋아합니다.'
+```
+
 ## 공개 API
 
 | 이름 | 설명 |
