@@ -84,6 +84,15 @@ formatContent();
 | `findFavorite(lineup)` | 즐겨찾기로 표시된 아티스트를 반환합니다. |
 | `formatLineup(lineup)` | 라인업을 한 줄 문자열로 렌더링합니다. |
 | `MIN_DAY` / `MAX_DAY` | 허용되는 축제 일차 범위 (1 ~ 5) |
+| `CONTENT` | README 문구를 구조화한 기본 `FestivalContent` 객체 |
+| `lineupFromEntry(entry)` | `LineupEntry` 한 건을 검증해 `Lineup` 으로 변환합니다. |
+| `createLineups(entries?)` | 여러 라인업 항목을 검증하고 중복 일차를 거부합니다. |
+| `formatContent(content?)` | 구조화 콘텐츠를 README 상단 한국어 블록으로 렌더링합니다. |
+| `PROFILE` / `profileLines(profile?)` | 자기소개 문구 데이터와 렌더링 함수 |
+| `LINEUP_ENTRIES` / `findLineupEntry(day, entries?)` | 라인업 문구 데이터와 일차 조회 함수 |
+| `lineupStatement(entry)` / `favoriteStatement(favorite)` | 한국어 라인업·즐겨찾기 문장 렌더러 |
+| `DAY_SUFFIX` / `LINEUP_PREFIX` | `일차`, `국민대 라인업` 문구 상수 |
+| `Profile` / `LineupEntry` / `FestivalContent` | 콘텐츠 모델 타입 (`src/content/types.ts`) |
 
 ## 입력 검증 규칙
 
