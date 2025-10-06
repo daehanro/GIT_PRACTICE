@@ -1,4 +1,6 @@
 import type { LineupEntry } from './types.ts';
+import { EmptyValueError, InvalidTypeError, describeValue, joinPath } from '../core/errors.ts';
+import { normalizeName, validateDay } from '../core/validateContent.ts';
 
 /** Korean label appended to a festival day number, e.g. `1일차`. */
 export const DAY_SUFFIX = '일차';
@@ -28,7 +30,7 @@ export const LINEUP_ENTRIES: readonly LineupEntry[] = [
  * @param day - Festival day number, must be an integer.
  * @param entries - Rows to search; defaults to {@link LINEUP_ENTRIES}.
  * @returns The matching row, or `undefined` when the day is not listed.
- * @throws {TypeError} If `day` is not an integer or `entries` is not an array.
+ * @throws {InvalidTypeError} If `day` is not an integer or `entries` is not an array.
  */
 export function findLineupEntry(
   day: number,
