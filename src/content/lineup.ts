@@ -36,11 +36,11 @@ export function findLineupEntry(
   day: number,
   entries: readonly LineupEntry[] = LINEUP_ENTRIES,
 ): LineupEntry | undefined {
-  if (!Number.isInteger(day)) {
-    throw new TypeError(`day must be an integer, received ${describeValue(day)}`);
+  if (typeof day !== 'number' || !Number.isInteger(day)) {
+    throw new InvalidTypeError('day', `must be an integer, received ${describeValue(day)}`);
   }
   if (!Array.isArray(entries)) {
-    throw new TypeError(`entries must be an array, received ${describeValue(entries)}`);
+    throw new InvalidTypeError('entries', `must be an array, received ${describeValue(entries)}`);
   }
   return entries.find((entry) => entry !== null && typeof entry === 'object' && entry.day === day);
 }
