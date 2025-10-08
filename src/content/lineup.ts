@@ -50,15 +50,13 @@ export function findLineupEntry(
  *
  * @param entry - Lineup row with a day number and non-empty artist names.
  * @returns A sentence such as `국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나`.
- * @throws {TypeError} If the row shape is invalid.
- * @throws {RangeError} If the row lists no usable artist name.
+ * @throws {InvalidTypeError} If the row shape is invalid.
+ * @throws {OutOfRangeError} If the day is outside the supported festival days.
+ * @throws {EmptyValueError} If the row lists no usable artist name.
  */
 export function lineupStatement(entry: LineupEntry): string {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
-    throw new TypeError(`lineup entry must be an object, received ${describeValue(entry)}`);
-  }
-  if (!Number.isInteger(entry.day)) {
-    throw new TypeError(`lineup entry day must be an integer, received ${describeValue(entry.day)}`);
+    throw new InvalidTypeError('entry', `must be an object, received ${describeValue(entry)}`);
   }
   if (!Array.isArray(entry.artists)) {
     throw new TypeError(`lineup entry artists must be an array, received ${describeValue(entry.artists)}`);
