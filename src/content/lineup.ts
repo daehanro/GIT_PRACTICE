@@ -58,8 +58,12 @@ export function lineupStatement(entry: LineupEntry): string {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
     throw new InvalidTypeError('entry', `must be an object, received ${describeValue(entry)}`);
   }
+  const day = validateDay(entry.day, joinPath('entry', 'day'));
   if (!Array.isArray(entry.artists)) {
-    throw new TypeError(`lineup entry artists must be an array, received ${describeValue(entry.artists)}`);
+    throw new InvalidTypeError(
+      joinPath('entry', 'artists'),
+      `must be an array, received ${describeValue(entry.artists)}`,
+    );
   }
 
   const names: string[] = [];
