@@ -66,8 +66,10 @@ export function lineupStatement(entry: LineupEntry): string {
     );
   }
 
+  const artistsPath = joinPath('entry', 'artists');
   const names: string[] = [];
-  for (const artist of entry.artists) {
+  const artistList: readonly unknown[] = entry.artists;
+  artistList.forEach((artist, index) => {
     if (typeof artist !== 'string') {
       throw new TypeError(`artist names must be strings, received ${describeValue(artist)}`);
     }
