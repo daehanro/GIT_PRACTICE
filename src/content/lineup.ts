@@ -71,9 +71,12 @@ export function lineupStatement(entry: LineupEntry): string {
   const artistList: readonly unknown[] = entry.artists;
   artistList.forEach((artist, index) => {
     if (typeof artist !== 'string') {
-      throw new TypeError(`artist names must be strings, received ${describeValue(artist)}`);
+      throw new InvalidTypeError(
+        `${artistsPath}[${index}]`,
+        `artist names must be strings, received ${describeValue(artist)}`,
+      );
     }
-    const name = artist.trim().replace(/\s+/g, ' ');
+    const name = normalizeName(artist);
     if (name.length > 0) {
       names.push(name);
     }
