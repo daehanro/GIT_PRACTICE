@@ -80,9 +80,9 @@ export function lineupStatement(entry: LineupEntry): string {
     if (name.length > 0) {
       names.push(name);
     }
-  }
+  });
   if (names.length === 0) {
-    throw new RangeError('lineup entry must contain at least one artist');
+    throw new EmptyValueError(artistsPath, 'lineup entry must contain at least one artist');
   }
 
   return `${LINEUP_PREFIX} ${entry.day}${DAY_SUFFIX} ${names.join(', ')}`;
