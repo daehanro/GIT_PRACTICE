@@ -85,7 +85,7 @@ export function lineupStatement(entry: LineupEntry): string {
     throw new EmptyValueError(artistsPath, 'lineup entry must contain at least one artist');
   }
 
-  return `${LINEUP_PREFIX} ${entry.day}${DAY_SUFFIX} ${names.join(', ')}`;
+  return `${LINEUP_PREFIX} ${day}${DAY_SUFFIX} ${names.join(', ')}`;
 }
 
 /**
@@ -93,7 +93,7 @@ export function lineupStatement(entry: LineupEntry): string {
  *
  * @param favorite - Favourite artist name, or `null` when none is highlighted.
  * @returns A sentence such as `저는 최예나 좋아합니다.`, or an empty string for `null`/blank input.
- * @throws {TypeError} If `favorite` is neither a string nor `null`.
+ * @throws {InvalidTypeError} If `favorite` is neither a string nor `null`.
  */
 export function favoriteStatement(favorite: string | null): string {
   if (favorite === null) {
