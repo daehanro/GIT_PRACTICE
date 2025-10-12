@@ -100,9 +100,12 @@ export function favoriteStatement(favorite: string | null): string {
     return '';
   }
   if (typeof favorite !== 'string') {
-    throw new TypeError(`favorite must be a string or null, received ${describeValue(favorite)}`);
+    throw new InvalidTypeError(
+      'favorite',
+      `must be a string or null, received ${describeValue(favorite)}`,
+    );
   }
-  const name = favorite.trim().replace(/\s+/g, ' ');
+  const name = normalizeName(favorite);
   if (name.length === 0) {
     return '';
   }
