@@ -1,4 +1,5 @@
 import type { Profile } from './types.ts';
+import { validateProfile } from '../core/validateContent.ts';
 
 /**
  * Author profile mirrored from the top of `README.md`:

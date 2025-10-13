@@ -111,14 +111,3 @@ export function favoriteStatement(favorite: string | null): string {
   }
   return `저는 ${name} 좋아합니다.`;
 }
-
-/** Produces a short, safe description of an unexpected value for error messages. */
-function describeValue(value: unknown): string {
-  if (value === null) {
-    return 'null';
-  }
-  if (Array.isArray(value)) {
-    return 'an array';
-  }
-  return `${typeof value} (${String(value)})`;
-}
