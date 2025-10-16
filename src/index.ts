@@ -7,11 +7,28 @@
  *
  * The human-facing Korean copy from `README.md` lives in typed modules under
  * `src/content/` and is re-exported here so consumers only need one entry point.
+ * Validation primitives and typed errors live under `src/core/` and are
+ * re-exported here as well.
  */
 
 import { LINEUP_ENTRIES, favoriteStatement, lineupStatement } from './content/lineup.ts';
 import { PROFILE, profileLines } from './content/profile.ts';
 import type { FestivalContent, LineupEntry } from './content/types.ts';
+import {
+  DuplicateArtistError,
+  DuplicateDayError,
+  EmptyValueError,
+  InvalidTypeError,
+  OutOfRangeError,
+  describeValue,
+  joinPath,
+} from './core/errors.ts';
+import {
+  MAX_DAY,
+  MIN_DAY,
+  normalizeName,
+  validateContent,
+} from './core/validateContent.ts';
 
 export type { FestivalContent, LineupEntry, Profile } from './content/types.ts';
 export {
