@@ -40,6 +40,35 @@ export {
   lineupStatement,
 } from './content/lineup.ts';
 export { PROFILE, profileLines } from './content/profile.ts';
+export {
+  ContentValidationError,
+  DuplicateArtistError,
+  DuplicateDayError,
+  EmptyValueError,
+  InvalidTypeError,
+  OutOfRangeError,
+  describeValue,
+  isValidationError,
+  joinPath,
+} from './core/errors.ts';
+export type { ValidationError, ValidationErrorCode } from './core/errors.ts';
+export {
+  MAX_DAY,
+  MIN_DAY,
+  normalizeName,
+  validateArtistName,
+  validateContent,
+  validateDay,
+  validateFavorite,
+  validateLineupEntries,
+  validateLineupEntry,
+  validateProfile,
+  validateText,
+} from './core/validateContent.ts';
+export type {
+  NormalizedFestivalContent,
+  NormalizedLineupEntry,
+} from './core/validateContent.ts';
 
 /** A single act in a festival lineup, together with a personal favourite flag. */
 export type Artist = {
@@ -52,22 +81,6 @@ export type Lineup = {
   readonly day: number;
   readonly artists: readonly Artist[];
 };
-
-/** Lowest festival day that can be described by a {@link Lineup}. */
-export const MIN_DAY = 1;
-
-/** Highest festival day that can be described by a {@link Lineup}. */
-export const MAX_DAY = 5;
-
-/**
- * Collapses internal whitespace and trims the edges of an artist name.
- *
- * @param raw - Artist name as typed by a human.
- * @returns The canonical, single-spaced form of the name.
- */
-export function normalizeName(raw: string): string {
-  return raw.trim().replace(/\s+/g, ' ');
-}
 
 /**
  * Builds a validated {@link Lineup} for one festival day.
