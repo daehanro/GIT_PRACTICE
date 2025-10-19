@@ -85,12 +85,14 @@ export type Lineup = {
 /**
  * Builds a validated {@link Lineup} for one festival day.
  *
- * @param day - Festival day number, an integer between {@link MIN_DAY} and {@link MAX_DAY}.
+ * @param day - Festival day number, an integer between MIN_DAY and MAX_DAY.
  * @param artists - Artist names for that day; blank entries are ignored.
  * @param favoriteName - Optional name of the favourite act (matched after normalisation).
- * @throws {RangeError} If `day` is out of range or no artist name survives normalisation.
- * @throws {TypeError} If an argument has the wrong type.
- * @throws {Error} If two artists normalise to the same name.
+ * @returns The validated lineup with normalised artist names.
+ * @throws {InvalidTypeError} If an argument has the wrong type.
+ * @throws {OutOfRangeError} If `day` is outside MIN_DAY..MAX_DAY.
+ * @throws {EmptyValueError} If no artist name survives normalisation.
+ * @throws {DuplicateArtistError} If two artists normalise to the same name.
  */
 export function createLineup(
   day: number,
