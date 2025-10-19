@@ -99,12 +99,24 @@ export function createLineup(
   artists: readonly string[],
   favoriteName?: string,
 ): Lineup {
-  if (!Number.isInteger(day)) {
-    throw new TypeError(`day must be an integer, received ${describe(day)}`);
+  return createLineupAt(day, artists, favoriteName, '');
+}
+
+/** Internal lineup builder shared by every domain helper; `basePath` positions error paths. */
+function createLineupAt(
+  day: unknown,
+  artists: unknown,
+  favoriteName: unknown,
+  basePath: string,
+): Lineup {
+  const dayPath = joinPath(basePath, 'day');
+  if (typeof day !== 'number' || !Number.isInteger(day)) {
+    throw new InvalidTypeError(dayPath, `must be an integer, received ${describeValue(day)}`);
   }
   if (day < MIN_DAY || day > MAX_DAY) {
-    throw new RangeError(
-      `day must be between ${MIN_DAY} and ${MAX_DAY}, received ${day}`,
+    throw new OutOfRangeError(
+      dayPath,
+      `must be between ${MIN_DAY} and ${MAX_DAY}, received ${day}`,
     );
   }
   if (!Array.isArray(artists)) {
