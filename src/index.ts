@@ -119,8 +119,13 @@ function createLineupAt(
       `must be between ${MIN_DAY} and ${MAX_DAY}, received ${day}`,
     );
   }
+
+  const artistsPath = joinPath(basePath, 'artists');
   if (!Array.isArray(artists)) {
-    throw new TypeError(`artists must be an array, received ${describe(artists)}`);
+    throw new InvalidTypeError(
+      artistsPath,
+      `must be an array, received ${describeValue(artists)}`,
+    );
   }
 
   const names = artists
