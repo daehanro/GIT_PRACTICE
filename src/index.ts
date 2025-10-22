@@ -128,17 +128,35 @@ function createLineupAt(
     );
   }
 
-  const names = artists
-    .map((artist) => {
-      if (typeof artist !== 'string') {
-        throw new TypeError(`artist names must be strings, received ${describe(artist)}`);
-      }
-      return normalizeName(artist);
-    })
-    .filter((name) => name.length > 0);
+  const names: string[] = [];
+  const seenNames = new Map<string, number>();
+  const artistList: readonly unknown[] = artists;
+  artistList.forEach((artist, index) => {
+    const artistPath = `${artistsPath}[${index}]`;
+    if (typeof artist !== 'string') {
+      throw new InvalidTypeError(
+        artistPath,
+        `artist names must be strings, received ${describeValue(artist)}`,
+      );
+    }
+    const name = normalizeName(artist);
+    if (name.length === 0) {
+      return;
+    }
+    const key = name.toLowerCase();
+    const firstIndex = seenNames.get(key);
+    if (firstIndex !== undefined) {
+      throw new DuplicateArtistError(
+        artistPath,
+        `duplicate artist in lineup: ${name} (first seen at ${artistsPath}[${firstIndex}])`,
+      );
+    }
+    seenNames.set(key, index);
+    names.push(name);
+  });
 
   if (names.length === 0) {
-    throw new RangeError('lineup must contain at least one artist');
+    throw new EmptyValueError(artistsPath, 'lineup must contain at least one artist');
   }
 
   const seen = new Set<string>();
