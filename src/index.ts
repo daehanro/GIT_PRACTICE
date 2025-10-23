@@ -159,13 +159,16 @@ function createLineupAt(
     throw new EmptyValueError(artistsPath, 'lineup must contain at least one artist');
   }
 
-  const seen = new Set<string>();
-  for (const name of names) {
-    const key = name.toLowerCase();
-    if (seen.has(key)) {
-      throw new Error(`duplicate artist in lineup: ${name}`);
+  let favorite: string | undefined;
+  if (favoriteName !== undefined) {
+    const favoritePath = basePath.length === 0 ? 'favoriteName' : joinPath(basePath, 'favorite');
+    if (typeof favoriteName !== 'string') {
+      throw new InvalidTypeError(
+        favoritePath,
+        `must be a string, received ${describeValue(favoriteName)}`,
+      );
     }
-    seen.add(key);
+    favorite = normalizeName(favoriteName);
   }
 
   const favorite = favoriteName === undefined ? undefined : normalizeName(favoriteName);
