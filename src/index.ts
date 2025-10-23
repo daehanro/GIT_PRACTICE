@@ -171,8 +171,6 @@ function createLineupAt(
     favorite = normalizeName(favoriteName);
   }
 
-  const favorite = favoriteName === undefined ? undefined : normalizeName(favoriteName);
-
   return {
     day,
     artists: names.map((name) => ({
@@ -223,9 +221,10 @@ export const CONTENT: FestivalContent = {
  *
  * @param entry - Structured row with `day`, `artists` and an optional `favorite`.
  * @returns A validated lineup produced by {@link createLineup}.
- * @throws {TypeError} If the row or any of its fields has the wrong type.
- * @throws {RangeError} If the day is out of range or no artist name survives.
- * @throws {Error} If two artists normalise to the same name.
+ * @throws {InvalidTypeError} If the row or any of its fields has the wrong type.
+ * @throws {OutOfRangeError} If the day is out of range.
+ * @throws {EmptyValueError} If no artist name survives normalisation.
+ * @throws {DuplicateArtistError} If two artists normalise to the same name.
  */
 export function lineupFromEntry(entry: LineupEntry): Lineup {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
