@@ -227,8 +227,13 @@ export const CONTENT: FestivalContent = {
  * @throws {DuplicateArtistError} If two artists normalise to the same name.
  */
 export function lineupFromEntry(entry: LineupEntry): Lineup {
+  return lineupFromEntryAt(entry, 'entry');
+}
+
+/** Internal row validator with an explicit error-path base. */
+function lineupFromEntryAt(entry: unknown, basePath: string): Lineup {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
-    throw new TypeError(`lineup entry must be an object, received ${describe(entry)}`);
+    throw new InvalidTypeError(basePath, `must be an object, received ${describeValue(entry)}`);
   }
   const { day, artists, favorite } = entry;
   if (favorite !== null && favorite !== undefined && typeof favorite !== 'string') {
