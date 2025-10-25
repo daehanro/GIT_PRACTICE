@@ -235,13 +235,22 @@ function lineupFromEntryAt(entry: unknown, basePath: string): Lineup {
   if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
     throw new InvalidTypeError(basePath, `must be an object, received ${describeValue(entry)}`);
   }
-  const { day, artists, favorite } = entry;
-  if (favorite !== null && favorite !== undefined && typeof favorite !== 'string') {
-    throw new TypeError(
-      `favorite must be a string or null, received ${describe(favorite)}`,
+  const record = entry as {
+    readonly day?: unknown;
+    readonly artists?: unknown;
+    readonly favorite?: unknown;
+  };
+  if (
+    record.favorite !== null &&
+    record.favorite !== undefined &&
+    typeof record.favorite !== 'string'
+  ) {
+    throw new InvalidTypeError(
+      joinPath(basePath, 'favorite'),
+      `must be a string or null, received ${describeValue(record.favorite)}`,
     );
   }
-  return createLineup(day, artists, favorite ?? undefined);
+  return createLineupAt(record.day, record.artists, record.favorite ?? undefined, basePath);
 }
 
 /**
