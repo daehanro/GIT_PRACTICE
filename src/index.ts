@@ -258,13 +258,15 @@ function lineupFromEntryAt(entry: unknown, basePath: string): Lineup {
  *
  * @param entries - Rows to validate; defaults to {@link CONTENT}.lineup.
  * @returns Validated lineups, one per row.
- * @throws {TypeError} If `entries` is not an array or a row has the wrong type.
- * @throws {RangeError} If a row describes an unsupported day or an empty lineup.
- * @throws {Error} If a row repeats an artist or two rows share a festival day.
+ * @throws {InvalidTypeError} If `entries` is not an array or a row has the wrong type.
+ * @throws {OutOfRangeError} If a row describes an unsupported day.
+ * @throws {EmptyValueError} If a row lists no usable artist.
+ * @throws {DuplicateArtistError} If a row repeats an artist.
+ * @throws {DuplicateDayError} If two rows share a festival day.
  */
 export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup): Lineup[] {
   if (!Array.isArray(entries)) {
-    throw new TypeError(`entries must be an array, received ${describe(entries)}`);
+    throw new InvalidTypeError('entries', `must be an array, received ${describeValue(entries)}`);
   }
 
   const lineups: Lineup[] = [];
