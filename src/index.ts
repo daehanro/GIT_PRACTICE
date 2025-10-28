@@ -270,13 +270,19 @@ export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup):
   }
 
   const lineups: Lineup[] = [];
-  const seenDays = new Set<number>();
-  for (const entry of entries) {
-    const lineup = lineupFromEntry(entry);
-    if (seenDays.has(lineup.day)) {
-      throw new Error(`duplicate festival day in content: ${lineup.day}`);
+  const seenDays = new Map<number, number>();
+  const rowList: readonly unknown[] = entries;
+  rowList.forEach((entry, index) => {
+    const entryPath = `entries[${index}]`;
+    const lineup = lineupFromEntryAt(entry, entryPath);
+    const firstIndex = seenDays.get(lineup.day);
+    if (firstIndex !== undefined) {
+      throw new DuplicateDayError(
+        joinPath(entryPath, 'day'),
+        `duplicate festival day in content: ${lineup.day} (first listed at entries[${firstIndex}].day)`,
+      );
     }
-    seenDays.add(lineup.day);
+    seenDays.set(lineup.day, index);
     lineups.push(lineup);
   }
   return lineups;
