@@ -297,18 +297,18 @@ export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup):
  *
  * @param content - Content to render; defaults to {@link CONTENT}.
  * @returns Newline-separated Korean copy matching the README block.
- * @throws {TypeError} If `content` or any nested field has the wrong type.
- * @throws {RangeError} If a lineup row is empty or uses an unsupported day.
- * @throws {Error} If a row repeats an artist or a festival day appears twice.
+ * @throws {InvalidTypeError} If `content` or any nested field has the wrong type.
+ * @throws {OutOfRangeError} If a lineup row uses an unsupported day.
+ * @throws {EmptyValueError} If a profile field is blank or a row lists no artists.
+ * @throws {DuplicateArtistError} If a row repeats an artist.
+ * @throws {DuplicateDayError} If a festival day appears twice.
  */
 export function formatContent(content: FestivalContent = CONTENT): string {
-  if (content === null || typeof content !== 'object' || Array.isArray(content)) {
-    throw new TypeError(`content must be an object, received ${describe(content)}`);
-  }
-  const profile = profileLines(content.profile);
-  if (!Array.isArray(content.lineup)) {
-    throw new TypeError(`content.lineup must be an array, received ${describe(content.lineup)}`);
-  }
+  const normalized = validateContent(content);
+  const lines: string[] = [...profileLines(normalized.profile)];
+  const lineups = normalized.lineup.map((entry) =>
+    createLineupAt(entry.day, entry.artists, entry.favorite ?? undefined, ''),
+  );
 
   const lineups = createLineups(content.lineup);
   const lines: string[] = [...profile];
