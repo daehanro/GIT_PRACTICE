@@ -284,7 +284,7 @@ export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup):
     }
     seenDays.set(lineup.day, index);
     lineups.push(lineup);
-  }
+  });
   return lineups;
 }
 
@@ -292,8 +292,8 @@ export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup):
  * Renders the structured README copy as the plain-text Korean introduction block.
  *
  * The output mirrors the top of `README.md` (profile lines, a blank line, then
- * one lineup sentence plus the favourite sentence per day) after normalising
- * names and validating every row.
+ * one lineup sentence plus the favourite sentence per day) after validating and
+ * normalising every field through {@link validateContent}.
  *
  * @param content - Content to render; defaults to {@link CONTENT}.
  * @returns Newline-separated Korean copy matching the README block.
