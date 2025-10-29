@@ -310,8 +310,6 @@ export function formatContent(content: FestivalContent = CONTENT): string {
     createLineupAt(entry.day, entry.artists, entry.favorite ?? undefined, ''),
   );
 
-  const lineups = createLineups(content.lineup);
-  const lines: string[] = [...profile];
   if (lineups.length > 0) {
     lines.push('');
     for (const lineup of lineups) {
@@ -329,15 +327,4 @@ export function formatContent(content: FestivalContent = CONTENT): string {
     }
   }
   return lines.join('\n');
-}
-
-/** Produces a short, safe description of an unexpected value for error messages. */
-function describe(value: unknown): string {
-  if (value === null) {
-    return 'null';
-  }
-  if (Array.isArray(value)) {
-    return 'an array';
-  }
-  return `${typeof value} (${String(value)})`;
 }
