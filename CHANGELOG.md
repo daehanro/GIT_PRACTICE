@@ -15,10 +15,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `src/index.ts` re-exports the content modules and adds `CONTENT`, `lineupFromEntry`, `createLineups` and `formatContent`, validating every content row (types, day range, duplicate artists and duplicate days) before rendering the Korean README block.
 - Content tests in `tests/content.test.ts` verifying the profile/lineup data, boundary validation of the content helpers and that rendered copy still appears verbatim in `README.md`; `tests/index.test.ts` covers the new content-backed domain helpers.
 - Repository housekeeping: `.gitignore` for build output, dependencies and coverage artefacts.
+- Typed validation error hierarchy in `src/core/errors.ts`: `InvalidTypeError` (extends `TypeError`), `OutOfRangeError` and `EmptyValueError` (extend `RangeError`), `DuplicateArtistError`, `DuplicateDayError`, the shared `ContentValidationError` `instanceof` target, the `isValidationError` guard, `ValidationError` / `ValidationErrorCode` types, and the shared `describeValue` / `joinPath` helpers. Every error exposes `code`, `fieldPath` and `detail`, and its message is prefixed with the field path.
+- Content validation and normalisation module `src/core/validateContent.ts` with `MIN_DAY` / `MAX_DAY`, `normalizeName`, `validateText`, `validateArtistName`, `validateProfile`, `validateDay`, `validateFavorite`, `validateLineupEntry`, `validateLineupEntries` and `validateContent`. Validators enforce non-empty profile fields (`greeting`, `introduction`, `name`), integer festival days within bounds, non-empty artist names, case-insensitive duplicate artist detection and duplicate festival day detection, throwing typed errors with dotted field paths (`content.lineup[0].artists[1]`) and returning normalised copies (`NormalizedFestivalContent`, `NormalizedLineupEntry`).
+- Validation tests: `tests/errors.test.ts` covers the error hierarchy, prototypes, codes, field-path messages and helpers; `tests/validateContent.test.ts` covers boundary validation, normalisation, duplicate detection, nested field paths and integration through the `src/index.ts` re-exports.
+- `src/index.ts` re-exports all error classes, error types and validation helpers, and now throws typed errors with field paths from `createLineup` (`day`, `artists[i]`, `favoriteName`), `lineupFromEntry` (`entry.*`), `createLineups` (`entries[i].*`) and `formatContent` (`content.*`).
+
+### Changed
+- `formatContent` now runs the full `validateContent` pass before rendering, so blank artist names and blank profile fields (including `profile.name`) are rejected and every rendered value is normalised.
+- `src/content/profile.ts` (`profileLines`) and `src/content/lineup.ts` (`findLineupEntry`, `lineupStatement`, `favoriteStatement`) reuse the shared validation helpers and typed errors instead of duplicating local checks, `describeValue` implementations and whitespace normalisation; `lineupStatement` now rejects festival days outside `MIN_DAY`..`MAX_DAY`.
+- `MIN_DAY`, `MAX_DAY` and `normalizeName` now live in `src/core/validateContent.ts` and are re-exported from `src/index.ts` (the public entry point is unchanged).
 
 ### Documentation
 - `README.md` keeps describing the project and now documents the layout and the available npm scripts.
 - `README.md` documents the `src/content/` layout, the structured README content example, the expanded API table (including `CONTENT`, `createLineups`, `formatContent`, `lineupFromEntry` and the content helpers) and the content validation rules, while the Korean introduction copy stays unchanged.
+- `README.md` documents the new `src/core/` modules (`errors.ts`, `validateContent.ts`), the typed error and validation APIs, a content-validation error-handling example and the updated validation rules (field paths, error codes, strict blank-profile/blank-artist checks and normalisation behaviour).
 - Initial changelog baseline created.
 
 ## [0.1.0] - 2025-07-26
