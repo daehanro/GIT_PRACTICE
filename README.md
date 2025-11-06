@@ -80,6 +80,34 @@ formatContent();
 //  국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나\n저는 최예나 좋아합니다.'
 ```
 
+### 콘텐츠 검증과 오류 처리
+
+`validateContent` 는 프로필과 라인업 전체를 검증한 뒤 공백이 정리된 정규화 사본을 반환합니다.
+문제가 있으면 `fieldPath` 와 `code` 를 가진 타입 지정 오류를 던집니다.
+
+```ts
+import {
+  DuplicateArtistError,
+  validateContent,
+} from './src/index.ts';
+
+try {
+  validateContent({
+    profile: { greeting: '안녕하세요', introduction: '저는 대한입니다.', name: '대한' },
+    lineup: [{ day: 1, artists: ['빈지노', ' 빈지노 '], favorite: null }],
+  });
+} catch (error) {
+  if (error instanceof DuplicateArtistError) {
+    error.code; // 'duplicate-artist'
+    error.fieldPath; // 'content.lineup[0].artists[1]'
+    error.detail; // 'duplicate artist in lineup: 빈지노 (first seen at content.lineup[0].artists[0])'
+  }
+}
+```
+
+모든 검증 오류는 `ContentValidationError` 의 `instanceof` 대상이면서,
+동시에 기존의 `TypeError` / `RangeError` 프로토타입도 그대로 유지합니다.
+
 ## 공개 API
 
 | 이름 | 설명 |
