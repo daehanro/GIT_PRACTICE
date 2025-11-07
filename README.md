@@ -120,7 +120,15 @@ try {
 | `CONTENT` | README 문구를 구조화한 기본 `FestivalContent` 객체 |
 | `lineupFromEntry(entry)` | `LineupEntry` 한 건을 검증해 `Lineup` 으로 변환합니다. |
 | `createLineups(entries?)` | 여러 라인업 항목을 검증하고 중복 일차를 거부합니다. |
-| `formatContent(content?)` | 구조화 콘텐츠를 README 상단 한국어 블록으로 렌더링합니다. |
+| `formatContent(content?)` | 구조화 콘텐츠를 검증·정규화한 뒤 README 상단 한국어 블록으로 렌더링합니다. |
+| `validateContent(content?, fieldPath?)` | 프로필과 라인업 전체를 검증하고 정규화된 사본(`NormalizedFestivalContent`)을 반환합니다. |
+| `validateProfile` / `validateText` / `validateArtistName` / `validateFavorite` | 문자열·프로필·아티스트 이름·즐겨찾기 필드를 검증하고 정규화합니다. |
+| `validateDay` / `validateLineupEntry` / `validateLineupEntries` | 일차, 라인업 항목, 라인업 목록을 검증하고 정규화합니다. |
+| `InvalidTypeError` / `OutOfRangeError` / `EmptyValueError` | 잘못된 타입, 범위 초과, 빈 값에 대한 타입 지정 오류입니다. |
+| `DuplicateArtistError` / `DuplicateDayError` | 중복 아티스트, 중복 축제 일차에 대한 타입 지정 오류입니다. |
+| `ContentValidationError` / `isValidationError(error)` | 모든 검증 오류를 아우르는 공용 `instanceof` 대상과 타입 가드입니다. |
+| `ValidationError` / `ValidationErrorCode` | 검증 오류 공통 인터페이스와 오류 코드 유니온입니다. |
+| `NormalizedFestivalContent` / `NormalizedLineupEntry` | 검증·정규화 결과 모델 타입입니다. |
 | `PROFILE` / `profileLines(profile?)` | 자기소개 문구 데이터와 렌더링 함수 |
 | `LINEUP_ENTRIES` / `findLineupEntry(day, entries?)` | 라인업 문구 데이터와 일차 조회 함수 |
 | `lineupStatement(entry)` / `favoriteStatement(favorite)` | 한국어 라인업·즐겨찾기 문장 렌더러 |
