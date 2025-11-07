@@ -137,9 +137,11 @@ try {
 
 ## 입력 검증 규칙
 
-- `day` 는 `1` 이상 `5` 이하의 정수여야 합니다. (정수가 아니면 `TypeError`, 범위를 벗어나면 `RangeError`)
-- `artists` 는 문자열 배열이어야 하며, 공백만 있는 항목은 무시됩니다. 유효한 이름이 하나도 없으면 `RangeError` 입니다.
-- 같은 이름(대소문자 구분 없음)이 두 번 이상 등장하면 오류가 발생합니다.
+모든 검증 오류는 `code` (`invalid-type`, `out-of-range`, `empty-value`, `duplicate-artist`, `duplicate-day`), `fieldPath` (예: `content.lineup[0].artists[1]`), `detail` 을 제공합니다. 메시지는 `fieldPath: detail` 형식이며, 오류 클래스는 `TypeError` / `RangeError` 프로토타입을 유지합니다.
+
+- `day` 는 `1` 이상 `5` 이하의 정수여야 합니다. 정수가 아니면 `InvalidTypeError`(`TypeError`), 범위를 벗어나면 `OutOfRangeError`(`RangeError`)입니다.
+- `createLineup` 의 `artists` 는 문자열 배열이어야 하며, 공백만 있는 항목은 무시됩니다. 유효한 이름이 하나도 없으면 `EmptyValueError`(`RangeError`)입니다.
+- 같은 이름(대소문자 구분 없음)이 두 번 이상 등장하면 `DuplicateArtistError` 가 발생하며, `fieldPath` 는 중복이 발견된 인덱스(예: `artists[1]`)를 가리킵니다.
 - `favoriteName` 은 이름 정규화 후 대소문자를 구분하지 않고 매칭됩니다.
 - 콘텐츠 항목(`LineupEntry`)은 객체여야 하며, `favorite` 는 문자열 또는 `null` 이어야 합니다. 잘못된 타입은 `TypeError` 입니다.
 - `createLineups` 는 같은 축제 일차가 두 번 등장하면 오류를 발생시킵니다.
