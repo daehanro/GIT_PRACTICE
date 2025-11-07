@@ -143,10 +143,12 @@ try {
 - `createLineup` 의 `artists` 는 문자열 배열이어야 하며, 공백만 있는 항목은 무시됩니다. 유효한 이름이 하나도 없으면 `EmptyValueError`(`RangeError`)입니다.
 - 같은 이름(대소문자 구분 없음)이 두 번 이상 등장하면 `DuplicateArtistError` 가 발생하며, `fieldPath` 는 중복이 발견된 인덱스(예: `artists[1]`)를 가리킵니다.
 - `favoriteName` 은 이름 정규화 후 대소문자를 구분하지 않고 매칭됩니다.
-- 콘텐츠 항목(`LineupEntry`)은 객체여야 하며, `favorite` 는 문자열 또는 `null` 이어야 합니다. 잘못된 타입은 `TypeError` 입니다.
-- `createLineups` 는 같은 축제 일차가 두 번 등장하면 오류를 발생시킵니다.
-- `profileLines` 는 `greeting` / `introduction` 이 공백뿐이면 `RangeError`, 문자열이 아니면 `TypeError` 를 발생시킵니다.
-- `lineupStatement` 는 사용 가능한 아티스트가 없는 항목에 대해 `RangeError` 를 발생시킵니다.
+- 콘텐츠 항목(`LineupEntry`)은 객체여야 하며, `favorite` 는 문자열 또는 `null` 이어야 합니다. 잘못된 타입은 `InvalidTypeError` 입니다.
+- `createLineups` 는 같은 축제 일차가 두 번 등장하면 `DuplicateDayError` 를 발생시킵니다.
+- `validateContent` 와 `formatContent` 는 `profile.greeting` / `profile.introduction` / `profile.name` 을 모두 필수 비공백 문자열로 검증하며, 라인업의 아티스트 이름도 비공백이어야 합니다(공백 이름은 `EmptyValueError`). 값은 앞뒤 공백이 제거되고 아티스트 이름·프로필 이름의 내부 공백은 하나로 합쳐집니다.
+- `validateContent` 는 즐겨찾기 이름이 라인업에 있으면 아티스트의 표기를 따르도록 정규화하고, 없으면 정규화된 이름을 그대로 유지합니다.
+- `profileLines` 는 `greeting` / `introduction` / `name` 이 공백뿐이면 `EmptyValueError`(`RangeError`), 문자열이 아니면 `InvalidTypeError`(`TypeError`)를 발생시킵니다.
+- `lineupStatement` 는 지원 범위를 벗어난 일차에 대해 `OutOfRangeError`, 사용 가능한 아티스트가 없는 항목에 대해 `EmptyValueError` 를 발생시킵니다.
 
 ## 변경 이력
 
