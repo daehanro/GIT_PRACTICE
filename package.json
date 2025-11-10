@@ -22,7 +22,9 @@
   "scripts": {
     "test": "node --test \"tests/**/*.test.ts\"",
     "test:watch": "node --test --watch \"tests/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cli": "node src/cli.ts",
+    "start": "node src/cli.ts"
   },
   "keywords": [
     "typescript",
