@@ -12,7 +12,9 @@
     "lineup-notes": "./src/cli.ts"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./cli": "./src/cli.ts",
+    "./services/contentService": "./src/services/contentService.ts"
   },
   "files": [
     "src"
