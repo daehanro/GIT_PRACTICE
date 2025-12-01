@@ -48,3 +48,46 @@ export class ContentLoadError extends Error {
     this.detail = detail;
   }
 }
+
+/**
+ * Returns the README content mirrored in `src/content/`.
+ *
+ * @returns The default structured {@link FestivalContent}.
+ */
+export function loadContent(): FestivalContent {
+  return DEFAULT_CONTENT;
+}
+
+/**
+ * Parses a JSON string and validates it as structured festival content.
+ *
+ * @param text - Candidate JSON text.
+ * @param fieldPath - Root path used for error reporting.
+ * @returns The validated, normalised content.
+ * @throws {InvalidTypeError} If `text` is not a string or is not valid JSON.
+ * @throws {EmptyValueError} If `text` is blank.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} From content validation.
+ */
+export function parseContent(
+  text: unknown,
+  fieldPath = 'content',
+): NormalizedFestivalContent {
+  if (typeof text !== 'string') {
+    throw new InvalidTypeError(
+      fieldPath,
+      `must be a JSON string, received ${describeValue(text)}`,
+    );
+  }
+  if (text.trim().length === 0) {
+    throw new EmptyValueError(fieldPath, 'JSON content must not be blank');
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new InvalidTypeError(fieldPath, `must be valid JSON (${reason})`);
+  }
+  return validateContent(parsed, fieldPath);
+}
