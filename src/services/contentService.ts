@@ -91,3 +91,43 @@ export function parseContent(
   }
   return validateContent(parsed, fieldPath);
 }
+
+/**
+ * Reads a UTF-8 JSON file and validates it as structured festival content.
+ *
+ * @param filePath - Path to a JSON file containing `profile` and `lineup`.
+ * @returns The validated, normalised content.
+ * @throws {InvalidTypeError} If `filePath` is not a string.
+ * @throws {EmptyValueError} If `filePath` is blank.
+ * @throws {ContentLoadError} If the file cannot be read.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} From JSON parsing and content validation.
+ */
+export function loadContentFromFile(filePath: unknown): NormalizedFestivalContent {
+  if (typeof filePath !== 'string') {
+    throw new InvalidTypeError(
+      'path',
+      `must be a string, received ${describeValue(filePath)}`,
+    );
+  }
+  const path = filePath.trim();
+  if (path.length === 0) {
+    throw new EmptyValueError('path', 'content file path must not be blank');
+  }
+
+  let text: string;
+  try {
+    text = readFileSync(path, 'utf8');
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new ContentLoadError(path, `could not be read: ${reason}`);
+  }
+  return parseContent(text, 'content');
+}
+
+/**
+ * Validates and normalises structured content against every domain rule.
+ *
+ * @param content - Content to validate; defaults to {@link DEFAULT_CONTENT}.
+ * @returns A normalised copy with trimmed fields and canonical names.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} If any field is invalid.
+ */
