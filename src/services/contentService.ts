@@ -131,3 +131,47 @@ export function loadContentFromFile(filePath: unknown): NormalizedFestivalConten
  * @returns A normalised copy with trimmed fields and canonical names.
  * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} If any field is invalid.
  */
+export function normalizeContent(
+  content: FestivalContent = DEFAULT_CONTENT,
+): NormalizedFestivalContent {
+  return validateContent(content);
+}
+
+/** Renders the greeting and introduction lines of already-normalised content. */
+function renderIntroFrom(normalized: NormalizedFestivalContent): string {
+  return profileLines(normalized.profile).join('\n');
+}
+
+/** Renders the Korean lineup sentences of already-normalised content. */
+function renderLineupFrom(normalized: NormalizedFestivalContent): string {
+  const lines: string[] = [];
+  for (const entry of normalized.lineup) {
+    const favoriteKey = entry.favorite === null ? null : entry.favorite.toLowerCase();
+    const favorite =
+      favoriteKey === null
+        ? undefined
+        : entry.artists.find((name) => name.toLowerCase() === favoriteKey);
+    lines.push(
+      lineupStatement({
+        day: entry.day,
+        artists: entry.artists,
+        favorite: favorite ?? null,
+      }),
+    );
+    if (favorite !== undefined) {
+      lines.push(favoriteStatement(favorite));
+    }
+  }
+  return lines.join('\n');
+}
+
+/**
+ * Renders only the self-introduction block of the structured content.
+ *
+ * @param content - Content to render; defaults to {@link DEFAULT_CONTENT}.
+ * @returns The greeting line followed by the introduction line.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} If the content is invalid.
+ */
+export function renderIntro(content: FestivalContent = DEFAULT_CONTENT): string {
+  return renderIntroFrom(normalizeContent(content));
+}
