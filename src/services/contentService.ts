@@ -175,3 +175,48 @@ function renderLineupFrom(normalized: NormalizedFestivalContent): string {
 export function renderIntro(content: FestivalContent = DEFAULT_CONTENT): string {
   return renderIntroFrom(normalizeContent(content));
 }
+
+/**
+ * Renders only the Korean lineup sentences of the structured content.
+ *
+ * @param content - Content to render; defaults to {@link DEFAULT_CONTENT}.
+ * @returns One lineup sentence per day, followed by the favourite sentence when the favourite matches an artist; an empty string when there are no lineup rows.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} If the content is invalid.
+ */
+export function renderLineup(content: FestivalContent = DEFAULT_CONTENT): string {
+  return renderLineupFrom(normalizeContent(content));
+}
+
+/**
+ * Renders the complete README introduction and lineup block.
+ *
+ * @param content - Content to render; defaults to {@link DEFAULT_CONTENT}.
+ * @returns The introduction block, a blank line and the lineup block; only the introduction when there are no lineup rows.
+ * @throws {InvalidTypeError} / {OutOfRangeError} / {EmptyValueError} / {DuplicateArtistError} / {DuplicateDayError} If the content is invalid.
+ */
+export function renderContent(content: FestivalContent = DEFAULT_CONTENT): string {
+  const normalized = normalizeContent(content);
+  const intro = renderIntroFrom(normalized);
+  const lineup = renderLineupFrom(normalized);
+  return lineup.length === 0 ? intro : `${intro}\n\n${lineup}`;
+}
+
+/**
+ * Formats any error as a single, stack-free line suitable for CLI output.
+ *
+ * @param error - Caught value of any type.
+ * @returns A concise description that includes the field path and error code for validation errors.
+ */
+export function formatContentError(error: unknown): string {
+  if (isValidationError(error)) {
+    const prefix = error.fieldPath.length === 0 ? '' : `${error.fieldPath}: `;
+    return `${prefix}${error.detail} (${error.code})`;
+  }
+  if (error instanceof ContentLoadError) {
+    return error.message;
+  }
+  if (error instanceof Error) {
+    return `${error.name}: ${error.message}`;
+  }
+  return `unexpected error: ${describeValue(error)}`;
+}
