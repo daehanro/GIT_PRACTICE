@@ -86,3 +86,74 @@ export const USAGE_TEXT = [
  * @returns The parsed command and file path (`null` when no file is given).
  * @throws {CliUsageError} If an argument is not a string, an option is unknown, a command is unknown or `--file` has no value.
  */
+export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
+  if (!Array.isArray(argv)) {
+    throw new CliUsageError(`arguments must be an array, received ${describeValue(argv)}`);
+  }
+
+  let command: CliCommand = 'all';
+  let commandSet = false;
+  let file: string | null = null;
+
+  const args: readonly unknown[] = argv;
+  for (let index = 0; index < args.length; index += 1) {
+    const raw = args[index];
+    if (typeof raw !== 'string') {
+      throw new CliUsageError(`arguments must be strings, received ${describeValue(raw)}`);
+    }
+    if (raw === '-h' || raw === '--help') {
+      return { command: 'help', file: null };
+    }
+    if (raw === '-f' || raw === '--file') {
+      const next = args[index + 1];
+      if (typeof next !== 'string' || next.trim().length === 0) {
+        throw new CliUsageError(`option ${raw} requires a non-empty file path`);
+      }
+      file = next.trim();
+      index += 1;
+      continue;
+    }
+    if (raw.startsWith('--file=')) {
+      const value = raw.slice('--file='.length).trim();
+      if (value.length === 0) {
+        throw new CliUsageError('option --file requires a non-empty file path');
+      }
+      file = value;
+      continue;
+    }
+    if (raw.startsWith('-')) {
+      throw new CliUsageError(`unknown option "${raw}"`);
+    }
+    if (commandSet) {
+      throw new CliUsageError(`unexpected argument "${raw}"`);
+    }
+    if (raw === 'all' || raw === 'intro' || raw === 'lineup' || raw === 'help') {
+      command = raw;
+      commandSet = true;
+      continue;
+    }
+    throw new CliUsageError(`unknown command "${raw}"`);
+  }
+
+  return { command, file };
+}
+
+/** Resolves the content to render: the README default or the requested JSON file. */
+function resolveContent(file: string | null): FestivalContent {
+  if (file === null) {
+    return DEFAULT_CONTENT;
+  }
+  return loadContentFromFile(file);
+}
+
+/** Renders the requested block from validated content. */
+function renderCommand(command: Exclude<CliCommand, 'help'>, content: FestivalContent): string {
+  switch (command) {
+    case 'intro':
+      return renderIntro(content);
+    case 'lineup':
+      return renderLineup(content);
+    case 'all':
+      return renderContent(content);
+  }
+}
