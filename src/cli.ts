@@ -49,3 +49,40 @@ export interface CliIo {
 }
 
 /** Thrown when the command line cannot be parsed. */
+export class CliUsageError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'CliUsageError';
+  }
+}
+
+/** Help text printed by `--help`. */
+export const USAGE_TEXT = [
+  'Kookmin lineup notes CLI',
+  '',
+  'Usage:',
+  '  node src/cli.ts [command] [options]',
+  '',
+  'Commands:',
+  '  all      Print the introduction and lineup (default)',
+  '  intro    Print the self-introduction block only',
+  '  lineup   Print the Korean lineup sentences only',
+  '  help     Show this help message',
+  '',
+  'Options:',
+  '  -f, --file <path>  Load structured content from a JSON file',
+  '  -h, --help         Show this help message',
+  '',
+  'Exit codes:',
+  '  0  success',
+  '  1  content could not be loaded, validated or rendered',
+  '  2  invalid command-line usage',
+].join('\n');
+
+/**
+ * Parses raw command-line arguments into a command and optional file path.
+ *
+ * @param argv - Arguments after the script name (e.g. `process.argv.slice(2)`).
+ * @returns The parsed command and file path (`null` when no file is given).
+ * @throws {CliUsageError} If an argument is not a string, an option is unknown, a command is unknown or `--file` has no value.
+ */
