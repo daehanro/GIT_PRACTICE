@@ -157,3 +157,58 @@ function renderCommand(command: Exclude<CliCommand, 'help'>, content: FestivalCo
       return renderContent(content);
   }
 }
+
+/**
+ * Runs the CLI without ever throwing.
+ *
+ * All errors are caught at this boundary: usage problems are reported with
+ * exit code `2`, content validation or loading failures with exit code `1`,
+ * and stack traces are never printed.
+ *
+ * @param argv - Arguments after the script name; defaults to `process.argv.slice(2)`.
+ * @param io - Output sinks; defaults to `console.log` / `console.error`.
+ * @returns The process exit code from {@link CLI_EXIT_CODES}.
+ */
+export function runCli(
+  argv: readonly string[] = process.argv.slice(2),
+  io: Partial<CliIo> = {},
+): number {
+  const stdout = io.stdout ?? ((text: string) => console.log(text));
+  const stderr = io.stderr ?? ((text: string) => console.error(text));
+
+  try {
+    const { command, file } = parseCliArgs(argv);
+    if (command === 'help') {
+      stdout(USAGE_TEXT);
+      return CLI_EXIT_CODES.ok;
+    }
+    const content = resolveContent(file);
+    stdout(renderCommand(command, content));
+    return CLI_EXIT_CODES.ok;
+  } catch (error) {
+    if (error instanceof CliUsageError) {
+      stderr(`Error: ${error.message}`);
+      stderr('Run with --help to see available commands.');
+      return CLI_EXIT_CODES.usage;
+    }
+    stderr(`Error: ${formatContentError(error)}`);
+    return CLI_EXIT_CODES.failure;
+  }
+}
+
+/** Returns `true` when this module is the script Node.js was invoked with. */
+function isInvokedDirectly(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) {
+    return false;
+  }
+  try {
+    return pathToFileURL(resolve(entry)).href === import.meta.url;
+  } catch {
+    return false;
+  }
+}
+
+if (isInvokedDirectly()) {
+  process.exitCode = runCli();
+}
