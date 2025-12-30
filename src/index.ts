@@ -11,8 +11,6 @@
  * re-exported here as well.
  */
 
-import { LINEUP_ENTRIES, favoriteStatement, lineupStatement } from './content/lineup.ts';
-import { PROFILE, profileLines } from './content/profile.ts';
 import type { FestivalContent, LineupEntry } from './content/types.ts';
 import {
   DuplicateArtistError,
