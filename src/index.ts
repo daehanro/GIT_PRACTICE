@@ -63,6 +63,18 @@ export type {
   NormalizedFestivalContent,
   NormalizedLineupEntry,
 } from './core/validateContent.ts';
+export {
+  ContentLoadError,
+  DEFAULT_CONTENT,
+  formatContentError,
+  loadContent,
+  loadContentFromFile,
+  normalizeContent,
+  parseContent,
+  renderContent,
+  renderIntro,
+  renderLineup,
+} from './services/contentService.ts';
 
 /** A single act in a festival lineup, together with a personal favourite flag. */
 export type Artist = {
