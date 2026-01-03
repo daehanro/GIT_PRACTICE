@@ -217,10 +217,7 @@ export function formatLineup(lineup: Lineup): string {
  * `README.md` stays the single source of truth for the prose; these modules
  * mirror it so the same text can be validated and rendered programmatically.
  */
-export const CONTENT: FestivalContent = {
-  profile: PROFILE,
-  lineup: LINEUP_ENTRIES,
-};
+export const CONTENT: FestivalContent = DEFAULT_CONTENT;
 
 /**
  * Validates one README lineup row and turns it into a domain {@link Lineup}.
