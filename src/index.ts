@@ -307,27 +307,5 @@ export function createLineups(entries: readonly LineupEntry[] = CONTENT.lineup):
  * @throws {DuplicateDayError} If a festival day appears twice.
  */
 export function formatContent(content: FestivalContent = CONTENT): string {
-  const normalized = validateContent(content);
-  const lines: string[] = [...profileLines(normalized.profile)];
-  const lineups = normalized.lineup.map((entry) =>
-    createLineupAt(entry.day, entry.artists, entry.favorite ?? undefined, ''),
-  );
-
-  if (lineups.length > 0) {
-    lines.push('');
-    for (const lineup of lineups) {
-      const favorite = findFavorite(lineup);
-      lines.push(
-        lineupStatement({
-          day: lineup.day,
-          artists: lineup.artists.map((artist) => artist.name),
-          favorite: favorite === undefined ? null : favorite.name,
-        }),
-      );
-      if (favorite !== undefined) {
-        lines.push(favoriteStatement(favorite.name));
-      }
-    }
-  }
-  return lines.join('\n');
+  return renderContent(content);
 }
