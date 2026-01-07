@@ -90,3 +90,105 @@ describe('parseCliArgs', () => {
     assert.throws(() => parseCliArgs(null as unknown as string[]), CliUsageError);
   });
 });
+
+describe('runCli', () => {
+  it('prints the introduction and lineup by default', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(runCli([], io), CLI_EXIT_CODES.ok);
+    assert.deepEqual(stdout, [DEFAULT_RENDERED]);
+    assert.deepEqual(stderr, []);
+  });
+
+  it('prints only the introduction for the intro command', () => {
+    const { io, stdout } = createIo();
+
+    assert.equal(runCli(['intro'], io), CLI_EXIT_CODES.ok);
+    assert.deepEqual(stdout, ['안녕하세요 반갑습니다.\n저는 대한입니다.']);
+  });
+
+  it('prints only the lineup for the lineup command', () => {
+    const { io, stdout } = createIo();
+
+    assert.equal(runCli(['lineup'], io), CLI_EXIT_CODES.ok);
+    assert.deepEqual(stdout, [
+      ['국민대 라인업 1일차 빈지노, 키스오브라이프, 최예나', '저는 최예나 좋아합니다.'].join(
+        '\n',
+      ),
+    ]);
+  });
+
+  it('prints the usage text for --help', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(runCli(['--help'], io), CLI_EXIT_CODES.ok);
+    assert.deepEqual(stdout, [USAGE_TEXT]);
+    assert.deepEqual(stderr, []);
+  });
+
+  it('loads structured content from a JSON file', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(
+      runCli(['all', '--file', fixture('content.json')], io),
+      CLI_EXIT_CODES.ok,
+    );
+    assert.deepEqual(stdout, [
+      [
+        '안녕하세요 반갑습니다.',
+        '저는 대한입니다.',
+        '',
+        '국민대 라인업 2일차 빈지노, Kiss of Life',
+        '저는 Kiss of Life 좋아합니다.',
+      ].join('\n'),
+    ]);
+    assert.deepEqual(stderr, []);
+  });
+
+  it('reports validation errors with exit code 1 and no stack trace', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(
+      runCli(['all', '--file', fixture('invalid-content.json')], io),
+      CLI_EXIT_CODES.failure,
+    );
+    const text = stderr.join('\n');
+    assert.equal(stdout.length, 0);
+    assert.match(text, /^Error: content\.lineup\[0\]\.day: must be between 1 and 5/);
+    assert.match(text, /\(out-of-range\)/);
+    assert.ok(!text.includes('    at '));
+    assert.ok(!text.includes('node:internal'));
+  });
+
+  it('reports malformed JSON and missing files with exit code 1', () => {
+    const broken = createIo();
+    assert.equal(
+      runCli(['--file', fixture('broken-content.json')], broken.io),
+      CLI_EXIT_CODES.failure,
+    );
+    assert.match(broken.stderr.join('\n'), /^Error: content: must be valid JSON/);
+
+    const missing = createIo();
+    assert.equal(
+      runCli(['--file', fixture('does-not-exist.json')], missing.io),
+      CLI_EXIT_CODES.failure,
+    );
+    assert.match(missing.stderr.join('\n'), /could not be read/);
+    assert.ok(!missing.stderr.join('\n').includes('    at '));
+  });
+
+  it('reports usage problems with exit code 2', () => {
+    const unknownCommand = createIo();
+    assert.equal(runCli(['nope'], unknownCommand.io), CLI_EXIT_CODES.usage);
+    assert.match(unknownCommand.stderr.join('\n'), /Error: unknown command "nope"/);
+    assert.match(unknownCommand.stderr.join('\n'), /--help/);
+
+    const unknownOption = createIo();
+    assert.equal(runCli(['--nope'], unknownOption.io), CLI_EXIT_CODES.usage);
+    assert.match(unknownOption.stderr.join('\n'), /unknown option "--nope"/);
+
+    const missingValue = createIo();
+    assert.equal(runCli(['--file'], missingValue.io), CLI_EXIT_CODES.usage);
+    assert.match(missingValue.stderr.join('\n'), /requires a non-empty file path/);
+  });
+});
