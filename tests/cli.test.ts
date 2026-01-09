@@ -192,3 +192,40 @@ describe('runCli', () => {
     assert.match(missingValue.stderr.join('\n'), /requires a non-empty file path/);
   });
 });
+
+describe('cli entry point', () => {
+  it('runs directly with node and exits 0 on success', () => {
+    const result = spawnSync(process.execPath, [cliPath, 'intro'], {
+      encoding: 'utf8',
+    });
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, '안녕하세요 반갑습니다.\n저는 대한입니다.\n');
+    assert.equal(result.stderr, '');
+  });
+
+  it('exits 2 on usage errors without a stack trace', () => {
+    const result = spawnSync(process.execPath, [cliPath, 'nope'], {
+      encoding: 'utf8',
+    });
+
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /unknown command "nope"/);
+    assert.ok(!result.stderr.includes('    at '));
+  });
+
+  it('exits 1 on validation errors without a stack trace', () => {
+    const result = spawnSync(
+      process.execPath,
+      [cliPath, '--file', fixture('invalid-content.json')],
+      { encoding: 'utf8' },
+    );
+
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /content\.lineup\[0\]\.day/);
+    assert.ok(!result.stderr.includes('    at '));
+    assert.ok(!result.stderr.includes('node:internal'));
+  });
+});
