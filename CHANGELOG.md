@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `formatContent` now runs the full `validateContent` pass before rendering, so blank artist names and blank profile fields (including `profile.name`) are rejected and every rendered value is normalised.
 - `src/content/profile.ts` (`profileLines`) and `src/content/lineup.ts` (`findLineupEntry`, `lineupStatement`, `favoriteStatement`) reuse the shared validation helpers and typed errors instead of duplicating local checks, `describeValue` implementations and whitespace normalisation; `lineupStatement` now rejects festival days outside `MIN_DAY`..`MAX_DAY`.
 - `MIN_DAY`, `MAX_DAY` and `normalizeName` now live in `src/core/validateContent.ts` and are re-exported from `src/index.ts` (the public entry point is unchanged).
+- `src/index.ts` now builds `CONTENT` from `DEFAULT_CONTENT` and delegates `formatContent` to the content service's `renderContent`, removing the duplicated rendering loop; the service API is re-exported from the public entry point with identical rendering output.
 
 ### Documentation
 - `README.md` keeps describing the project and now documents the layout and the available npm scripts.
