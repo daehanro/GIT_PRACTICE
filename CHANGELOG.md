@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` keeps describing the project and now documents the layout and the available npm scripts.
 - `README.md` documents the `src/content/` layout, the structured README content example, the expanded API table (including `CONTENT`, `createLineups`, `formatContent`, `lineupFromEntry` and the content helpers) and the content validation rules, while the Korean introduction copy stays unchanged.
 - `README.md` documents the new `src/core/` modules (`errors.ts`, `validateContent.ts`), the typed error and validation APIs, a content-validation error-handling example and the updated validation rules (field paths, error codes, strict blank-profile/blank-artist checks and normalisation behaviour).
+- `README.md` documents the service layer and CLI: updated directory layout (`src/services/contentService.ts`, `src/cli.ts`, test fixtures), npm scripts (`cli`, `start`), CLI commands/exit-code table, the content service example and the expanded public API table.
 - Initial changelog baseline created.
 
 ## [0.1.0] - 2025-07-26
