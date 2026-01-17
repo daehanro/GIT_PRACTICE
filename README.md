@@ -25,7 +25,10 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 ├── package.json       # 메타데이터와 npm 스크립트
 ├── tsconfig.json      # strict TypeScript 설정 (noEmit)
 ├── src/
-│   ├── index.ts       # 핵심 도메인 로직 + 콘텐츠/검증 공개 진입점
+│   ├── index.ts       # 핵심 도메인 로직 + 콘텐츠/검증/서비스 공개 진입점
+│   ├── cli.ts         # CLI 진입점 (intro/lineup 렌더링과 종료 코드)
+│   ├── services/
+│   │   └── contentService.ts  # 콘텐츠 로드·검증·렌더링 서비스 계층
 │   ├── core/
 │   │   ├── errors.ts          # 타입이 지정된 검증 오류 계층 (필드 경로 포함)
 │   │   └── validateContent.ts # 콘텐츠 검증·정규화 규칙과 경계값 상수
