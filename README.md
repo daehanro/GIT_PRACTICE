@@ -39,6 +39,8 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 └── tests/
     ├── index.test.ts            # 도메인 로직 단위 테스트
     ├── content.test.ts          # 콘텐츠 모듈 및 README 문구 보존 테스트
+    ├── contentService.test.ts   # 서비스 계층 로드·검증·렌더링 테스트
+    ├── cli.test.ts              # CLI 인자 파싱·출력·종료 코드 테스트
     ├── errors.test.ts           # 검증 오류 계층과 필드 경로 테스트
     └── validateContent.test.ts  # 콘텐츠 검증·정규화 및 경계값 테스트
 ```
