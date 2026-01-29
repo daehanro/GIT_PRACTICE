@@ -52,6 +52,11 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 npm test          # 전체 단위 테스트 실행
 npm run test:watch  # 파일 변경을 감시하며 테스트 실행
 npm run typecheck   # 타입 검사만 수행 (tsc --noEmit)
+npm run cli         # 기본 콘텐츠(README 사본) 렌더링
+npm run cli -- intro    # 자기소개 블록만 출력
+npm run cli -- lineup   # 라인업 문장만 출력
+npm run cli -- --file tests/fixtures/content.json  # JSON 파일에서 콘텐츠 로드
+npm run cli -- --help   # 사용법과 종료 코드 안내
 ```
 
 별도의 설치 과정은 필요하지 않습니다. `npm test` 는 Node.js 내장 테스트 러너를 사용합니다.
