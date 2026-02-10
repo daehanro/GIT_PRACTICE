@@ -61,6 +61,53 @@ npm run cli -- --help   # 사용법과 종료 코드 안내
 
 별도의 설치 과정은 필요하지 않습니다. `npm test` 는 Node.js 내장 테스트 러너를 사용합니다.
 
+### CLI 사용법과 종료 코드
+
+`src/cli.ts` 는 구조화된 콘텐츠를 검증한 뒤 한국어 소개/라인업 블록을 stdout 으로 출력하고,
+모든 오류는 최상위 `try/catch` 경계에서 한 줄 메시지로 stderr 에 보고합니다(스택 트레이스 없음).
+
+```bash
+node src/cli.ts                # 소개 + 빈 줄 + 라인업 (기본 명령: all)
+node src/cli.ts intro          # 소개 블록만 출력
+node src/cli.ts lineup         # 라인업 문장만 출력
+node src/cli.ts all --file data.json   # JSON 파일 내용으로 렌더링
+node src/cli.ts --help         # 사용법 출력
+```
+
+| 종료 코드 | 의미 | 예시 |
+| --- | --- | --- |
+| `0` | 성공 | `node src/cli.ts intro` |
+| `1` | 콘텐츠 로드·검증·렌더링 실패 | `node src/cli.ts --file invalid-content.json` |
+| `2` | 잘못된 CLI 사용법 | `node src/cli.ts nope`, `node src/cli.ts --file` |
+
+검증 실패 시 stderr 에는 `Error: content.lineup[0].day: must be between 1 and 5, received 9 (out-of-range)` 처럼
+필드 경로와 오류 코드가 포함된 한 줄만 출력됩니다.
+
+### 콘텐츠 서비스 계층
+
+`src/services/contentService.ts` 는 콘텐츠를 불러오고(README 기본값, JSON 문자열, JSON 파일),
+`validateContent` 로 검증·정규화한 뒤 소개/라인업 블록을 렌더링합니다.
+
+```ts
+import {
+  loadContent,
+  loadContentFromFile,
+  parseContent,
+  renderIntro,
+  renderLineup,
+  renderContent,
+  formatContentError,
+} from './src/services/contentService.ts';
+
+loadContent();                                   // README 사본 (DEFAULT_CONTENT)
+parseContent('{"profile":{...},"lineup":[...]}'); // JSON 문자열 검증·정규화
+loadContentFromFile('data.json');                 // 파일 읽기 + 검증 (실패 시 ContentLoadError)
+renderIntro();                                    // '안녕하세요 반갑습니다.\n저는 대한입니다.'
+renderLineup();                                   // '국민대 라인업 1일차 ...\n저는 최예나 좋아합니다.'
+renderContent();                                  // 소개 + 빈 줄 + 라인업
+formatContentError(error);                        // 스택 없는 한 줄 오류 메시지
+```
+
 ## 사용 예시 (Usage)
 
 ```ts
