@@ -13,6 +13,7 @@
 export type ValidationErrorCode =
   | 'invalid-type'
   | 'out-of-range'
+  | 'too-long'
   | 'empty-value'
   | 'duplicate-artist'
   | 'duplicate-day';

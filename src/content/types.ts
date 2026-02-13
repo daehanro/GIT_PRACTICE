@@ -30,10 +30,38 @@ export interface LineupEntry {
   readonly favorite: string | null;
 }
 
+/**
+ * Lenient lineup row shape where `favorite` may be omitted entirely.
+ *
+ * Used by validators and fallback helpers that accept `undefined` as "no
+ * favourite" and normalise it to `null`.
+ */
+export interface LineupEntryInput {
+  /** Festival day number; validated against `MIN_DAY`..`MAX_DAY` on use. */
+  readonly day: number;
+  /** Artist names announced for that day, in README order. */
+  readonly artists: readonly string[];
+  /** Favourite act for that day; omitted or `null` when none is highlighted. */
+  readonly favorite?: string | null | undefined;
+}
+
 /** Everything that makes up the structured README copy. */
 export interface FestivalContent {
   /** Self-introduction block rendered above the lineup rows. */
   readonly profile: Profile;
   /** Lineup rows rendered in README order. */
   readonly lineup: readonly LineupEntry[];
+}
+
+/**
+ * Partially specified content where both top-level fields are optional.
+ *
+ * Fallback helpers fill omitted fields from the default README content while
+ * still rejecting values that are present but malformed.
+ */
+export interface PartialFestivalContent {
+  /** Self-introduction block; omitted fields fall back to the default profile. */
+  readonly profile?: Profile | undefined;
+  /** Lineup rows; an omitted lineup falls back to the default lineup. */
+  readonly lineup?: readonly LineupEntry[] | undefined;
 }
