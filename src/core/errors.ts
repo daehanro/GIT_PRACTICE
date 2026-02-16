@@ -28,6 +28,27 @@ export interface ValidationError extends Error {
   readonly detail: string;
 }
 
+/** Plain, serialisable description of one validation problem. */
+export interface ValidationIssue {
+  /** Dotted path of the offending field, including `[index]` segments. */
+  readonly fieldPath: string;
+  /** Machine-readable reason for the failure. */
+  readonly code: ValidationErrorCode;
+  /** Explanation of the failure without the `fieldPath: ` prefix. */
+  readonly detail: string;
+}
+
+/**
+ * Formats one validation issue or error as a single, stack-free line.
+ *
+ * @param issue - Validation error or collected issue.
+ * @returns `fieldPath: detail (code)`, or `detail (code)` when the path is empty.
+ */
+export function formatValidationIssue(issue: ValidationIssue): string {
+  const prefix = issue.fieldPath.length === 0 ? '' : `${issue.fieldPath}: `;
+  return `${prefix}${issue.detail} (${issue.code})`;
+}
+
 const brandedErrors = new WeakSet<object>();
 
 /** Marks an error instance as a validation error and returns it unchanged. */
@@ -65,8 +86,11 @@ export function describeValue(value: unknown): string {
   if (typeof value === 'string') {
     return `string (${JSON.stringify(value)})`;
   }
-  if (typeof value === 'object' || typeof value === 'function') {
-    return `an ${typeof value}`;
+  if (typeof value === 'object') {
+    return 'an object';
+  }
+  if (typeof value === 'function') {
+    return 'a function';
   }
   return `${typeof value} (${String(value)})`;
 }
@@ -114,6 +138,21 @@ export class OutOfRangeError extends RangeError implements ValidationError {
   constructor(fieldPath: string, detail: string) {
     super(formatMessage(fieldPath, detail));
     this.name = 'OutOfRangeError';
+    this.fieldPath = fieldPath;
+    this.detail = detail;
+    brand(this);
+  }
+}
+
+/** Thrown when a string is longer than the field's documented limit. */
+export class FieldTooLongError extends RangeError implements ValidationError {
+  readonly code = 'too-long' as const;
+  readonly fieldPath: string;
+  readonly detail: string;
+
+  constructor(fieldPath: string, detail: string) {
+    super(formatMessage(fieldPath, detail));
+    this.name = 'FieldTooLongError';
     this.fieldPath = fieldPath;
     this.detail = detail;
     brand(this);
