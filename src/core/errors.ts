@@ -203,3 +203,36 @@ export class DuplicateDayError extends Error implements ValidationError {
     brand(this);
   }
 }
+
+/**
+ * Thrown when content has more than one validation problem.
+ *
+ * Deliberately *not* branded as a single {@link ValidationError}: the
+ * aggregate carries a list of {@link ValidationIssue} values instead of one
+ * field path, so `isValidationError` stays `false` for it and callers must
+ * branch on `instanceof AggregateValidationError` (or use
+ * {@link isAggregateValidationError}). Its `message` joins every issue into a
+ * single readable line.
+ */
+export class AggregateValidationError extends Error {
+  /** Root path the issues were collected under. */
+  readonly fieldPath: string;
+  /** Every issue that was found, in traversal order. */
+  readonly issues: readonly ValidationIssue[];
+
+  constructor(issues: readonly ValidationIssue[], fieldPath = 'content') {
+    const collected = Object.freeze(issues.map((issue) => ({ ...issue })));
+    const count = collected.length;
+    const summary = collected.map((issue) => formatValidationIssue(issue)).join('; ');
+    const label = count === 1 ? '1 validation issue' : `${count} validation issues`;
+    super(formatMessage(fieldPath, count === 0 ? 'no validation issues' : `${label}: ${summary}`));
+    this.name = 'AggregateValidationError';
+    this.fieldPath = fieldPath;
+    this.issues = collected;
+  }
+}
+
+/** Returns `true` for aggregate validation errors created by this module. */
+export function isAggregateValidationError(value: unknown): value is AggregateValidationError {
+  return value instanceof AggregateValidationError;
+}

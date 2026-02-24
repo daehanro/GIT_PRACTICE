@@ -8,6 +8,7 @@
 
 import type { Profile } from '../content/types.ts';
 import {
+  AggregateValidationError,
   DuplicateArtistError,
   DuplicateDayError,
   EmptyValueError,
