@@ -19,12 +19,22 @@ import {
   isValidationError,
   joinPath,
 } from './errors.ts';
+import type { ValidationIssue } from './errors.ts';
 
 /** Lowest festival day that can be described by a lineup. */
 export const MIN_DAY = 1;
 
 /** Highest festival day that can be described by a lineup. */
 export const MAX_DAY = 5;
+
+/** Longest accepted prose field (`greeting`, `introduction`) after trimming. */
+export const MAX_TEXT_LENGTH = 200;
+
+/** Longest accepted name-like field (profile name, artist, favourite) after normalisation. */
+export const MAX_NAME_LENGTH = 80;
+
+/** Highest number of artists accepted for a single festival day. */
+export const MAX_ARTISTS_PER_DAY = 20;
 
 /** Validated, whitespace-normalised lineup row. */
 export interface NormalizedLineupEntry {
