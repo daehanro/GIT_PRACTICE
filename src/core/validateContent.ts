@@ -73,9 +73,11 @@ export function normalizeName(raw: string): string {
  *
  * @param value - Candidate value.
  * @param fieldPath - Path used for error reporting.
+ * @param maxLength - Longest accepted trimmed length; defaults to {@link MAX_TEXT_LENGTH}.
  * @returns The trimmed text.
  * @throws {InvalidTypeError} If `value` is not a string.
  * @throws {EmptyValueError} If `value` is empty or whitespace only.
+ * @throws {FieldTooLongError} If the trimmed text exceeds `maxLength` characters.
  */
 export function validateText(value: unknown, fieldPath = 'text'): string {
   if (typeof value !== 'string') {
