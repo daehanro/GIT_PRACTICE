@@ -79,13 +79,23 @@ export function normalizeName(raw: string): string {
  * @throws {EmptyValueError} If `value` is empty or whitespace only.
  * @throws {FieldTooLongError} If the trimmed text exceeds `maxLength` characters.
  */
-export function validateText(value: unknown, fieldPath = 'text'): string {
+export function validateText(
+  value: unknown,
+  fieldPath = 'text',
+  maxLength = MAX_TEXT_LENGTH,
+): string {
   if (typeof value !== 'string') {
     throw new InvalidTypeError(fieldPath, `must be a string, received ${describeValue(value)}`);
   }
   const text = value.trim();
   if (text.length === 0) {
     throw new EmptyValueError(fieldPath, 'must not be blank');
+  }
+  if (text.length > maxLength) {
+    throw new FieldTooLongError(
+      fieldPath,
+      `must be at most ${maxLength} characters, received ${text.length}`,
+    );
   }
   return text;
 }
