@@ -100,14 +100,31 @@ export function validateText(
   return text;
 }
 
-/** Validates a required name-like field and returns its whitespace-normalised form. */
-function validateNameField(value: unknown, fieldPath: string, label: string): string {
+/**
+ * Validates a required name-like field and returns its whitespace-normalised form.
+ *
+ * @throws {InvalidTypeError} If `value` is not a string.
+ * @throws {EmptyValueError} If `value` normalises to an empty string.
+ * @throws {FieldTooLongError} If the normalised name exceeds `maxLength` characters.
+ */
+function validateNameField(
+  value: unknown,
+  fieldPath: string,
+  label: string,
+  maxLength = MAX_NAME_LENGTH,
+): string {
   if (typeof value !== 'string') {
     throw new InvalidTypeError(fieldPath, `must be a string, received ${describeValue(value)}`);
   }
   const name = normalizeName(value);
   if (name.length === 0) {
     throw new EmptyValueError(fieldPath, `${label} must not be blank`);
+  }
+  if (name.length > maxLength) {
+    throw new FieldTooLongError(
+      fieldPath,
+      `${label} must be at most ${maxLength} characters, received ${name.length}`,
+    );
   }
   return name;
 }
