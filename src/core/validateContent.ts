@@ -192,6 +192,7 @@ export function validateDay(value: unknown, fieldPath = 'day'): number {
  * @returns The normalised favourite name, or `null` when none is marked.
  * @throws {InvalidTypeError} If `value` is neither a string nor `null`/`undefined`.
  * @throws {EmptyValueError} If `value` is a blank string.
+ * @throws {FieldTooLongError} If the normalised favourite exceeds {@link MAX_NAME_LENGTH}.
  */
 export function validateFavorite(value: unknown, fieldPath = 'favorite'): string | null {
   if (value === null || value === undefined) {
@@ -206,6 +207,12 @@ export function validateFavorite(value: unknown, fieldPath = 'favorite'): string
   const name = normalizeName(value);
   if (name.length === 0) {
     throw new EmptyValueError(fieldPath, 'favourite artist must not be blank');
+  }
+  if (name.length > MAX_NAME_LENGTH) {
+    throw new FieldTooLongError(
+      fieldPath,
+      `favourite artist must be at most ${MAX_NAME_LENGTH} characters, received ${name.length}`,
+    );
   }
   return name;
 }
