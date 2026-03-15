@@ -255,6 +255,12 @@ export function validateLineupEntry(
   if (rawArtists.length === 0) {
     throw new EmptyValueError(artistsPath, 'must contain at least one artist');
   }
+  if (rawArtists.length > MAX_ARTISTS_PER_DAY) {
+    throw new OutOfRangeError(
+      artistsPath,
+      `must contain at most ${MAX_ARTISTS_PER_DAY} artists, received ${rawArtists.length}`,
+    );
+  }
 
   const artists: string[] = [];
   const seenNames = new Map<string, number>();
@@ -345,4 +351,240 @@ export function validateContent(
     profile: validateProfile(value.profile, joinPath(fieldPath, 'profile')),
     lineup: validateLineupEntries(value.lineup, joinPath(fieldPath, 'lineup')),
   };
+}
+
+/**
+ * Checks whether a value is an integer festival day inside {@link MIN_DAY}..{@link MAX_DAY}.
+ *
+ * @param value - Candidate value of any type.
+ * @returns `true` when the value is a usable festival day.
+ */
+export function isValidDay(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value >= MIN_DAY &&
+    value <= MAX_DAY
+  );
+}
+
+/** Converts a caught validation error into a plain issue, or `null` for unexpected errors. */
+function issueFromError(error: unknown): ValidationIssue | null {
+  if (isValidationError(error)) {
+    return { fieldPath: error.fieldPath, code: error.code, detail: error.detail };
+  }
+  return null;
+}
+
+/** Runs `validate` and records the thrown validation issue instead of aborting the traversal. */
+function captureIssue(issues: ValidationIssue[], validate: () => unknown): void {
+  try {
+    validate();
+  } catch (error) {
+    const issue = issueFromError(error);
+    if (issue === null) {
+      throw error;
+    }
+    issues.push(issue);
+  }
+}
+
+/** Collects every profile field issue instead of stopping at the first blank or long field. */
+function collectProfileIssues(
+  record: Record<string, unknown>,
+  profilePath: string,
+  issues: ValidationIssue[],
+): void {
+  captureIssue(issues, () =>
+    validateText(record.greeting, joinPath(profilePath, 'greeting')),
+  );
+  captureIssue(issues, () =>
+    validateText(record.introduction, joinPath(profilePath, 'introduction')),
+  );
+  captureIssue(issues, () =>
+    validateNameField(record.name, joinPath(profilePath, 'name'), 'profile name'),
+  );
+}
+
+/** Collects blank, non-string, too-long and duplicate artist issues for one row. */
+function collectArtistIssues(
+  rawArtists: readonly unknown[],
+  artistsPath: string,
+  issues: ValidationIssue[],
+): void {
+  const seenNames = new Map<string, number>();
+  rawArtists.forEach((rawArtist, index) => {
+    const artistPath = `${artistsPath}[${index}]`;
+    let name: string;
+    try {
+      name = validateArtistName(rawArtist, artistPath);
+    } catch (error) {
+      const issue = issueFromError(error);
+      if (issue === null) {
+        throw error;
+      }
+      issues.push(issue);
+      return;
+    }
+    const key = name.toLowerCase();
+    const firstIndex = seenNames.get(key);
+    if (firstIndex !== undefined) {
+      issues.push({
+        fieldPath: artistPath,
+        code: 'duplicate-artist',
+        detail: `duplicate artist in lineup: ${name} (first seen at ${artistsPath}[${firstIndex}])`,
+      });
+      return;
+    }
+    seenNames.set(key, index);
+  });
+}
+
+/** Collects every issue of one lineup row without throwing on validation problems. */
+function collectLineupEntryIssues(
+  value: unknown,
+  entryPath: string,
+  issues: ValidationIssue[],
+): void {
+  if (!isRecord(value)) {
+    issues.push({
+      fieldPath: entryPath,
+      code: 'invalid-type',
+      detail: `must be an object, received ${describeValue(value)}`,
+    });
+    return;
+  }
+
+  captureIssue(issues, () => validateDay(value.day, joinPath(entryPath, 'day')));
+
+  const artistsPath = joinPath(entryPath, 'artists');
+  const rawArtists = value.artists;
+  if (!Array.isArray(rawArtists)) {
+    issues.push({
+      fieldPath: artistsPath,
+      code: 'invalid-type',
+      detail: `must be an array, received ${describeValue(rawArtists)}`,
+    });
+  } else {
+    if (rawArtists.length === 0) {
+      issues.push({
+        fieldPath: artistsPath,
+        code: 'empty-value',
+        detail: 'must contain at least one artist',
+      });
+    }
+    if (rawArtists.length > MAX_ARTISTS_PER_DAY) {
+      issues.push({
+        fieldPath: artistsPath,
+        code: 'out-of-range',
+        detail: `must contain at most ${MAX_ARTISTS_PER_DAY} artists, received ${rawArtists.length}`,
+      });
+    }
+    if (rawArtists.length > 0) {
+      collectArtistIssues(rawArtists, artistsPath, issues);
+    }
+  }
+
+  captureIssue(issues, () =>
+    validateFavorite(value.favorite, joinPath(entryPath, 'favorite')),
+  );
+}
+
+/**
+ * Collects every validation issue in `value` without stopping at the first one.
+ *
+ * The traversal mirrors {@link validateContent} but records each problem as a
+ * plain {@link ValidationIssue} so callers can report all blank fields, bad
+ * days, malformed rows and duplicates in a single pass.
+ *
+ * @param value - Candidate content object.
+ * @param fieldPath - Root path used for issue paths; defaults to `content`.
+ * @returns Every issue found in traversal order; empty when `value` is valid.
+ */
+export function collectContentIssues(value: unknown, fieldPath = 'content'): ValidationIssue[] {
+  if (!isRecord(value)) {
+    return [
+      {
+        fieldPath,
+        code: 'invalid-type',
+        detail: `must be an object, received ${describeValue(value)}`,
+      },
+    ];
+  }
+
+  const issues: ValidationIssue[] = [];
+
+  const profilePath = joinPath(fieldPath, 'profile');
+  if (!isRecord(value.profile)) {
+    issues.push({
+      fieldPath: profilePath,
+      code: 'invalid-type',
+      detail: `must be an object, received ${describeValue(value.profile)}`,
+    });
+  } else {
+    collectProfileIssues(value.profile, profilePath, issues);
+  }
+
+  const lineupPath = joinPath(fieldPath, 'lineup');
+  const rawLineup = value.lineup;
+  if (!Array.isArray(rawLineup)) {
+    issues.push({
+      fieldPath: lineupPath,
+      code: 'invalid-type',
+      detail: `must be an array, received ${describeValue(rawLineup)}`,
+    });
+    return issues;
+  }
+
+  const seenDays = new Map<number, number>();
+  const rows: readonly unknown[] = rawLineup;
+  rows.forEach((rawEntry, index) => {
+    const entryPath = `${lineupPath}[${index}]`;
+    collectLineupEntryIssues(rawEntry, entryPath, issues);
+
+    const day = isRecord(rawEntry) && isValidDay(rawEntry.day) ? rawEntry.day : null;
+    if (day === null) {
+      return;
+    }
+    const firstIndex = seenDays.get(day);
+    if (firstIndex !== undefined) {
+      issues.push({
+        fieldPath: joinPath(entryPath, 'day'),
+        code: 'duplicate-day',
+        detail: `duplicate festival day in content: ${day} (first listed at ${lineupPath}[${firstIndex}].day)`,
+      });
+      return;
+    }
+    seenDays.set(day, index);
+  });
+
+  return issues;
+}
+
+/**
+ * Validates content and throws a single {@link AggregateValidationError} listing
+ * every problem instead of stopping at the first one.
+ *
+ * @param value - Candidate content object.
+ * @param fieldPath - Root path used for error reporting; defaults to `content`.
+ * @returns The validated, normalised content when there are no issues.
+ * @throws {AggregateValidationError} If one or more validation issues exist.
+ */
+export function assertValidContent(
+  value: unknown,
+  fieldPath = 'content',
+): NormalizedFestivalContent {
+  const issues = collectContentIssues(value, fieldPath);
+  if (issues.length > 0) {
+    throw new AggregateValidationError(issues, fieldPath);
+  }
+  try {
+    return validateContent(value, fieldPath);
+  } catch (error) {
+    const issue = issueFromError(error);
+    if (issue === null) {
+      throw error;
+    }
+    throw new AggregateValidationError([issue], fieldPath);
+  }
 }
