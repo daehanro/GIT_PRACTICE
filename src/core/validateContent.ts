@@ -228,9 +228,11 @@ export function validateFavorite(value: unknown, fieldPath = 'favorite'): string
  * @param fieldPath - Path used for error reporting.
  * @returns The normalised lineup row.
  * @throws {InvalidTypeError} If the row or any field has the wrong type.
- * @throws {OutOfRangeError} If the day is outside {@link MIN_DAY}..{@link MAX_DAY}.
+ * @throws {OutOfRangeError} If the day is outside {@link MIN_DAY}..{@link MAX_DAY}
+ *   or the row lists more than {@link MAX_ARTISTS_PER_DAY} artists.
  * @throws {EmptyValueError} If `artists` or `favorite` is empty/blank.
  * @throws {DuplicateArtistError} If two artists normalise to the same name.
+ * @throws {FieldTooLongError} If an artist or favourite name exceeds {@link MAX_NAME_LENGTH}.
  */
 export function validateLineupEntry(
   value: unknown,
