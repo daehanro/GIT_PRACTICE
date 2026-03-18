@@ -84,9 +84,10 @@ export function parseContent(
     throw new EmptyValueError(fieldPath, 'JSON content must not be blank');
   }
 
+  const withoutBom = text.replace(/^\uFEFF/, '');
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(withoutBom);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     throw new InvalidTypeError(fieldPath, `must be valid JSON (${reason})`);
