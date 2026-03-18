@@ -13,11 +13,13 @@ import { readFileSync } from 'node:fs';
 
 import { LINEUP_ENTRIES, favoriteStatement, lineupStatement } from '../content/lineup.ts';
 import { PROFILE, profileLines } from '../content/profile.ts';
-import type { FestivalContent } from '../content/types.ts';
+import type { FestivalContent, PartialFestivalContent } from '../content/types.ts';
 import {
   EmptyValueError,
   InvalidTypeError,
   describeValue,
+  formatValidationIssue,
+  isAggregateValidationError,
   isValidationError,
 } from '../core/errors.ts';
 import { validateContent } from '../core/validateContent.ts';
