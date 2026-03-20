@@ -140,6 +140,43 @@ export function normalizeContent(
   return validateContent(content);
 }
 
+/**
+ * Normalises partially specified content, filling omitted top-level fields from
+ * {@link DEFAULT_CONTENT}.
+ *
+ * Missing or `undefined` `profile` / `lineup` fall back to the default README
+ * content, and an omitted lineup row `favorite` already normalises to `null`.
+ * Values that are present but malformed are still rejected, so this only adds
+ * defaults for genuinely absent optional fields and never masks invalid input.
+ *
+ * @param content - Partial content, or `null`/`undefined` for the full default.
+ * @returns The validated, normalised content.
+ * @throws {InvalidTypeError} If `content` is present but not an object, or any provided field has the wrong type.
+ * @throws {OutOfRangeError} / {EmptyValueError} / {FieldTooLongError} / {DuplicateArtistError} / {DuplicateDayError} From content validation.
+ */
+export function normalizeContentWithFallback(
+  content: PartialFestivalContent | null | undefined = DEFAULT_CONTENT,
+): NormalizedFestivalContent {
+  if (content === null || content === undefined) {
+    return validateContent(DEFAULT_CONTENT);
+  }
+  const candidate: unknown = content;
+  if (typeof candidate !== 'object' || candidate === null || Array.isArray(candidate)) {
+    throw new InvalidTypeError(
+      'content',
+      `must be an object, received ${describeValue(candidate)}`,
+    );
+  }
+  const record = candidate as { readonly profile?: unknown; readonly lineup?: unknown };
+  return validateContent(
+    {
+      profile: record.profile === undefined ? DEFAULT_CONTENT.profile : record.profile,
+      lineup: record.lineup === undefined ? DEFAULT_CONTENT.lineup : record.lineup,
+    },
+    'content',
+  );
+}
+
 /** Renders the greeting and introduction lines of already-normalised content. */
 function renderIntroFrom(normalized: NormalizedFestivalContent): string {
   return profileLines(normalized.profile).join('\n');
@@ -211,6 +248,9 @@ export function renderContent(content: FestivalContent = DEFAULT_CONTENT): strin
  * @returns A concise description that includes the field path and error code for validation errors.
  */
 export function formatContentError(error: unknown): string {
+  if (isAggregateValidationError(error)) {
+    return error.message;
+  }
   if (isValidationError(error)) {
     const prefix = error.fieldPath.length === 0 ? '' : `${error.fieldPath}: `;
     return `${prefix}${error.detail} (${error.code})`;
