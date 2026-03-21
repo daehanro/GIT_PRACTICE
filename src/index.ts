@@ -41,10 +41,12 @@ export {
 } from './content/lineup.ts';
 export { PROFILE, profileLines } from './content/profile.ts';
 export {
+  AggregateValidationError,
   ContentValidationError,
   DuplicateArtistError,
   DuplicateDayError,
   EmptyValueError,
+  FieldTooLongError,
   InvalidTypeError,
   OutOfRangeError,
   describeValue,
