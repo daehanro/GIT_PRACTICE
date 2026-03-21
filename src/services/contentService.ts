@@ -252,8 +252,7 @@ export function formatContentError(error: unknown): string {
     return error.message;
   }
   if (isValidationError(error)) {
-    const prefix = error.fieldPath.length === 0 ? '' : `${error.fieldPath}: `;
-    return `${prefix}${error.detail} (${error.code})`;
+    return formatValidationIssue(error);
   }
   if (error instanceof ContentLoadError) {
     return error.message;

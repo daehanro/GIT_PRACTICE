@@ -24,7 +24,13 @@ import {
 import { MAX_DAY, MIN_DAY, normalizeName } from './core/validateContent.ts';
 import { DEFAULT_CONTENT, renderContent } from './services/contentService.ts';
 
-export type { FestivalContent, LineupEntry, Profile } from './content/types.ts';
+export type {
+  FestivalContent,
+  LineupEntry,
+  LineupEntryInput,
+  PartialFestivalContent,
+  Profile,
+} from './content/types.ts';
 export {
   DAY_SUFFIX,
   LINEUP_ENTRIES,
