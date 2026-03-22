@@ -50,10 +50,16 @@ export {
   InvalidTypeError,
   OutOfRangeError,
   describeValue,
+  formatValidationIssue,
+  isAggregateValidationError,
   isValidationError,
   joinPath,
 } from './core/errors.ts';
-export type { ValidationError, ValidationErrorCode } from './core/errors.ts';
+export type {
+  ValidationError,
+  ValidationErrorCode,
+  ValidationIssue,
+} from './core/errors.ts';
 export {
   MAX_DAY,
   MIN_DAY,
