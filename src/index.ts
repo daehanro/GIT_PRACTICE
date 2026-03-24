@@ -61,7 +61,10 @@ export type {
   ValidationIssue,
 } from './core/errors.ts';
 export {
+  MAX_ARTISTS_PER_DAY,
   MAX_DAY,
+  MAX_NAME_LENGTH,
+  MAX_TEXT_LENGTH,
   MIN_DAY,
   normalizeName,
   validateArtistName,
