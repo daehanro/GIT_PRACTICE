@@ -16,12 +16,13 @@ import {
   isValidationError,
   joinPath,
 } from '../src/core/errors.ts';
-import type { ValidationError, ValidationErrorCode } from '../src/core/errors.ts';
+import type { ValidationError, ValidationErrorCode, ValidationIssue } from '../src/core/errors.ts';
 
 describe('error hierarchy', () => {
   it('keeps the matching native prototypes', () => {
     const typeError = new InvalidTypeError('day', 'must be an integer');
     const outOfRange = new OutOfRangeError('day', 'must be between 1 and 5');
+    const tooLong = new FieldTooLongError('greeting', 'must be at most 200 characters');
     const emptyValue = new EmptyValueError('artists', 'must not be blank');
     const duplicateArtist = new DuplicateArtistError('artists[1]', 'duplicate artist in lineup: 최예나');
     const duplicateDay = new DuplicateDayError('lineup[1].day', 'duplicate festival day in content: 1');
