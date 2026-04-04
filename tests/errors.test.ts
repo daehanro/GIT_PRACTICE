@@ -30,6 +30,8 @@ describe('error hierarchy', () => {
     assert.ok(typeError instanceof TypeError);
     assert.equal(typeError instanceof RangeError, false);
     assert.ok(outOfRange instanceof RangeError);
+    assert.ok(tooLong instanceof RangeError);
+    assert.ok(tooLong instanceof ContentValidationError);
     assert.ok(emptyValue instanceof RangeError);
     assert.equal(duplicateArtist instanceof RangeError, false);
     assert.equal(duplicateDay instanceof TypeError, false);
@@ -39,6 +41,7 @@ describe('error hierarchy', () => {
     const errors: Error[] = [
       new InvalidTypeError('day', 'bad type'),
       new OutOfRangeError('day', 'bad day'),
+      new FieldTooLongError('greeting', 'too long'),
       new EmptyValueError('artists', 'empty'),
       new DuplicateArtistError('artists[1]', 'duplicate artist in lineup: 최예나'),
       new DuplicateDayError('lineup[1].day', 'duplicate festival day in content: 1'),
