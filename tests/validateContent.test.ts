@@ -3,9 +3,11 @@ import { describe, it } from 'node:test';
 
 import type { LineupEntry, Profile } from '../src/content/types.ts';
 import {
+  AggregateValidationError,
   DuplicateArtistError,
   DuplicateDayError,
   EmptyValueError,
+  FieldTooLongError,
   InvalidTypeError,
   OutOfRangeError,
   isValidationError,
