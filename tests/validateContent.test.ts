@@ -19,6 +19,9 @@ import {
   MAX_NAME_LENGTH,
   MAX_TEXT_LENGTH,
   MIN_DAY,
+  assertValidContent,
+  collectContentIssues,
+  isValidDay,
   normalizeName,
   validateArtistName,
   validateContent,
@@ -537,5 +540,145 @@ describe('index integration', () => {
       EmptyValueError,
       'entry.artists',
     );
+  });
+});
+
+describe('whitespace-only boundaries', () => {
+  const blankSamples = ['   ', '\t\n', '\u00a0', '\u3000\ufeff', ' \r\n\t '];
+
+  it('rejects every whitespace-only flavour for text, names and favourites', () => {
+    for (const blank of blankSamples) {
+      assertFieldError(
+        () => validateText(blank, 'content.profile.introduction'),
+        EmptyValueError,
+        'content.profile.introduction',
+      );
+      assertFieldError(
+        () => validateArtistName(blank, 'content.lineup[0].artists[0]'),
+        EmptyValueError,
+        'content.lineup[0].artists[0]',
+      );
+      assertFieldError(() => validateFavorite(blank, 'entry.favorite'), EmptyValueError, 'entry.favorite');
+    }
+  });
+
+  it('rejects whitespace-only profile fields and lineup rows', () => {
+    assertFieldError(
+      () => validateProfile({ ...BASE_PROFILE, name: '\u00a0\u3000' }),
+      EmptyValueError,
+      'profile.name',
+    );
+    assertFieldError(
+      () => validateLineupEntry({ day: 1, artists: ['빈지노', '\t\u00a0'], favorite: null }),
+      EmptyValueError,
+      'entry.artists[1]',
+    );
+  });
+});
+
+describe('length limits', () => {
+  it('accepts text and names exactly at their documented limits', () => {
+    const longestText = '가'.repeat(MAX_TEXT_LENGTH);
+    const longestName = '나'.repeat(MAX_NAME_LENGTH);
+
+    assert.equal(validateText(longestText), longestText);
+    assert.equal(validateText(`   ${longestText}   `), longestText);
+    assert.equal(validateArtistName(longestName), longestName);
+    assert.equal(validateFavorite(longestName), longestName);
+    assert.equal(
+      validateProfile({ ...BASE_PROFILE, name: longestName }).name,
+      longestName,
+    );
+  });
+
+  it('rejects text beyond the limit with FieldTooLongError', () => {
+    const error = assertFieldError(
+      () => validateText('가'.repeat(MAX_TEXT_LENGTH + 1), 'content.profile.greeting'),
+      FieldTooLongError,
+      'content.profile.greeting',
+    );
+
+    assert.ok(error instanceof RangeError);
+    assert.equal(error.code, 'too-long');
+    assert.match(
+      error.detail,
+      new RegExp(`at most ${MAX_TEXT_LENGTH} characters, received ${MAX_TEXT_LENGTH + 1}`),
+    );
+  });
+
+  it('rejects names beyond the limit at their nested field paths', () => {
+    const longName = '나'.repeat(MAX_NAME_LENGTH + 1);
+
+    assertFieldError(
+      () => validateArtistName(longName, 'content.lineup[0].artists[1]'),
+      FieldTooLongError,
+      'content.lineup[0].artists[1]',
+    );
+    assertFieldError(() => validateFavorite(longName, 'entry.favorite'), FieldTooLongError, 'entry.favorite');
+    assertFieldError(
+      () => validateProfile({ ...BASE_PROFILE, name: longName }),
+      FieldTooLongError,
+      'profile.name',
+    );
+    assertFieldError(
+      () => validateLineupEntry({ day: 1, artists: ['빈지노', longName], favorite: longName }),
+      FieldTooLongError,
+      'entry.artists[1]',
+    );
+    assertFieldError(
+      () => validateLineupEntry({ day: 1, artists: ['빈지노'], favorite: longName }),
+      FieldTooLongError,
+      'entry.favorite',
+    );
+  });
+
+  it('honours a custom maximum length passed to validateText', () => {
+    assert.equal(validateText('abcde', 'nickname', 5), 'abcde');
+    assertFieldError(() => validateText('abcdef', 'nickname', 5), FieldTooLongError, 'nickname');
+  });
+
+  it('bounds the number of artists per lineup row', () => {
+    const atLimit = Array.from({ length: MAX_ARTISTS_PER_DAY }, (_, index) => `아티스트 ${index}`);
+    const result = validateLineupEntry({ day: 1, artists: atLimit, favorite: null });
+
+    assert.equal(result.artists.length, MAX_ARTISTS_PER_DAY);
+
+    const error = assertFieldError(
+      () => validateLineupEntry({ day: 1, artists: [...atLimit, '추가 아티스트'], favorite: null }),
+      OutOfRangeError,
+      'entry.artists',
+    );
+    assert.match(
+      error.detail,
+      new RegExp(`at most ${MAX_ARTISTS_PER_DAY} artists, received ${MAX_ARTISTS_PER_DAY + 1}`),
+    );
+  });
+});
+
+describe('isValidDay', () => {
+  it('accepts only integers inside the supported range', () => {
+    assert.equal(isValidDay(MIN_DAY), true);
+    assert.equal(isValidDay(MAX_DAY), true);
+    assert.equal(isValidDay(MIN_DAY - 1), false);
+    assert.equal(isValidDay(MAX_DAY + 1), false);
+    assert.equal(isValidDay(2.5), false);
+    assert.equal(isValidDay('1'), false);
+    assert.equal(isValidDay(Number.NaN), false);
+    assert.equal(isValidDay(Number.POSITIVE_INFINITY), false);
+    assert.equal(isValidDay(undefined), false);
+    assert.equal(isValidDay(null), false);
+  });
+});
+
+describe('boundary and aggregation re-exports', () => {
+  it('re-exports the new constants, helpers and errors from the entry point', () => {
+    assert.equal(index.MAX_TEXT_LENGTH, MAX_TEXT_LENGTH);
+    assert.equal(index.MAX_NAME_LENGTH, MAX_NAME_LENGTH);
+    assert.equal(index.MAX_ARTISTS_PER_DAY, MAX_ARTISTS_PER_DAY);
+    assert.equal(index.FieldTooLongError, FieldTooLongError);
+    assert.equal(index.AggregateValidationError, AggregateValidationError);
+    assert.equal(index.isValidDay, isValidDay);
+    assert.equal(index.collectContentIssues, collectContentIssues);
+    assert.equal(index.assertValidContent, assertValidContent);
   });
 });
