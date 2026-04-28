@@ -14,7 +14,10 @@ import {
 } from '../src/core/errors.ts';
 import type { ValidationError } from '../src/core/errors.ts';
 import {
+  MAX_ARTISTS_PER_DAY,
   MAX_DAY,
+  MAX_NAME_LENGTH,
+  MAX_TEXT_LENGTH,
   MIN_DAY,
   normalizeName,
   validateArtistName,
