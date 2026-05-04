@@ -93,6 +93,7 @@ node src/cli.ts --help         # 사용법 출력
 import {
   loadContent,
   loadContentFromFile,
+  normalizeContentWithFallback,
   parseContent,
   renderIntro,
   renderLineup,
@@ -101,7 +102,7 @@ import {
 } from './src/services/contentService.ts';
 
 loadContent();                                   // README 사본 (DEFAULT_CONTENT)
-parseContent('{"profile":{...},"lineup":[...]}'); // JSON 문자열 검증·정규화
+parseContent('{"profile":{...},"lineup":[...]}'); // JSON 문자열 검증·정규화 (UTF-8 BOM 허용)
 loadContentFromFile('data.json');                 // 파일 읽기 + 검증 (실패 시 ContentLoadError)
 renderIntro();                                    // '안녕하세요 반갑습니다.\n저는 대한입니다.'
 renderLineup();                                   // '국민대 라인업 1일차 ...\n저는 최예나 좋아합니다.'
