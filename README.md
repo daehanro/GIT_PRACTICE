@@ -104,6 +104,7 @@ import {
 loadContent();                                   // README 사본 (DEFAULT_CONTENT)
 parseContent('{"profile":{...},"lineup":[...]}'); // JSON 문자열 검증·정규화 (UTF-8 BOM 허용)
 loadContentFromFile('data.json');                 // 파일 읽기 + 검증 (실패 시 ContentLoadError)
+normalizeContentWithFallback({ lineup: [] });     // 누락된 필드는 기본값으로 채워 정규화
 renderIntro();                                    // '안녕하세요 반갑습니다.\n저는 대한입니다.'
 renderLineup();                                   // '국민대 라인업 1일차 ...\n저는 최예나 좋아합니다.'
 renderContent();                                  // 소개 + 빈 줄 + 라인업
@@ -167,6 +168,36 @@ try {
 
 모든 검증 오류는 `ContentValidationError` 의 `instanceof` 대상이면서,
 동시에 기존의 `TypeError` / `RangeError` 프로토타입도 그대로 유지합니다.
+
+문제를 한 번에 모두 모으고 싶다면 `collectContentIssues` 로 수집하거나 `assertValidContent` 로 집계 오류를 받을 수 있습니다.
+
+```ts
+import {
+  AggregateValidationError,
+  assertValidContent,
+  collectContentIssues,
+  formatContentError,
+} from './src/index.ts';
+
+collectContentIssues({ profile: { greeting: '  ' }, lineup: [] });
+// [{ fieldPath: 'content.profile.greeting', code: 'empty-value', detail: 'must not be blank' }, ...]
+
+try {
+  assertValidContent({
+    profile: { greeting: '   ', introduction: '저는 대한입니다.', name: '  ' },
+    lineup: [{ day: 9, artists: [], favorite: null }],
+  });
+} catch (error) {
+  if (error instanceof AggregateValidationError) {
+    error.issues.length; // 4 — 프로필 2건 + 일차 1건 + 빈 아티스트 목록 1건
+    formatContentError(error);
+    // 'content: 4 validation issues: content.profile.greeting: must not be blank (empty-value); ...'
+  }
+}
+```
+
+`normalizeContentWithFallback` 은 누락된 `profile` / `lineup` 만 기본 README 콘텐츠로 채우고,
+값이 존재하지만 잘못된 경우에는 그대로 검증 오류를 던집니다.
 
 ## 공개 API
 
