@@ -208,6 +208,8 @@ try {
 | `findFavorite(lineup)` | 즐겨찾기로 표시된 아티스트를 반환합니다. |
 | `formatLineup(lineup)` | 라인업을 한 줄 문자열로 렌더링합니다. |
 | `MIN_DAY` / `MAX_DAY` | 허용되는 축제 일차 범위 (1 ~ 5) |
+| `MAX_TEXT_LENGTH` / `MAX_NAME_LENGTH` / `MAX_ARTISTS_PER_DAY` | 문자열 최대 길이(200 / 80)와 하루 최대 아티스트 수(20) 상수 |
+| `isValidDay(value)` | 값이 허용 범위의 정수 일차인지 확인하는 타입 가드입니다. |
 | `CONTENT` | README 문구를 구조화한 기본 `FestivalContent` 객체 |
 | `lineupFromEntry(entry)` | `LineupEntry` 한 건을 검증해 `Lineup` 으로 변환합니다. |
 | `createLineups(entries?)` | 여러 라인업 항목을 검증하고 중복 일차를 거부합니다. |
@@ -215,7 +217,9 @@ try {
 | `validateContent(content?, fieldPath?)` | 프로필과 라인업 전체를 검증하고 정규화된 사본(`NormalizedFestivalContent`)을 반환합니다. |
 | `validateProfile` / `validateText` / `validateArtistName` / `validateFavorite` | 문자열·프로필·아티스트 이름·즐겨찾기 필드를 검증하고 정규화합니다. |
 | `validateDay` / `validateLineupEntry` / `validateLineupEntries` | 일차, 라인업 항목, 라인업 목록을 검증하고 정규화합니다. |
-| `InvalidTypeError` / `OutOfRangeError` / `EmptyValueError` | 잘못된 타입, 범위 초과, 빈 값에 대한 타입 지정 오류입니다. |
+| `collectContentIssues(content?, fieldPath?)` | 첫 오류에서 멈추지 않고 모든 검증 문제를 `ValidationIssue[]` 로 수집합니다. |
+| `assertValidContent(content?, fieldPath?)` | 모든 문제를 모아 `AggregateValidationError` 하나로 던지고, 문제가 없으면 정규화 사본을 반환합니다. |
+| `InvalidTypeError` / `OutOfRangeError` / `FieldTooLongError` / `EmptyValueError` | 잘못된 타입, 범위 초과, 길이 초과, 빈 값에 대한 타입 지정 오류입니다. |
 | `DuplicateArtistError` / `DuplicateDayError` | 중복 아티스트, 중복 축제 일차에 대한 타입 지정 오류입니다. |
 | `ContentValidationError` / `isValidationError(error)` | 모든 검증 오류를 아우르는 공용 `instanceof` 대상과 타입 가드입니다. |
 | `ValidationError` / `ValidationErrorCode` | 검증 오류 공통 인터페이스와 오류 코드 유니온입니다. |
