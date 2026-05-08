@@ -221,8 +221,10 @@ try {
 | `assertValidContent(content?, fieldPath?)` | 모든 문제를 모아 `AggregateValidationError` 하나로 던지고, 문제가 없으면 정규화 사본을 반환합니다. |
 | `InvalidTypeError` / `OutOfRangeError` / `FieldTooLongError` / `EmptyValueError` | 잘못된 타입, 범위 초과, 길이 초과, 빈 값에 대한 타입 지정 오류입니다. |
 | `DuplicateArtistError` / `DuplicateDayError` | 중복 아티스트, 중복 축제 일차에 대한 타입 지정 오류입니다. |
+| `AggregateValidationError` / `isAggregateValidationError(error)` | 여러 검증 문제를 `issues` 배열로 묶는 집계 오류와 타입 가드입니다. |
+| `formatValidationIssue(issue)` | 검증 오류/문제 하나를 `fieldPath: detail (code)` 한 줄로 포맷합니다. |
 | `ContentValidationError` / `isValidationError(error)` | 모든 검증 오류를 아우르는 공용 `instanceof` 대상과 타입 가드입니다. |
-| `ValidationError` / `ValidationErrorCode` | 검증 오류 공통 인터페이스와 오류 코드 유니온입니다. |
+| `ValidationError` / `ValidationErrorCode` / `ValidationIssue` | 검증 오류 공통 인터페이스, 오류 코드 유니온(`too-long` 포함), 직렬화 가능한 문제 기술입니다. |
 | `NormalizedFestivalContent` / `NormalizedLineupEntry` | 검증·정규화 결과 모델 타입입니다. |
 | `PROFILE` / `profileLines(profile?)` | 자기소개 문구 데이터와 렌더링 함수 |
 | `LINEUP_ENTRIES` / `findLineupEntry(day, entries?)` | 라인업 문구 데이터와 일차 조회 함수 |
