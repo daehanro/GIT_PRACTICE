@@ -230,11 +230,12 @@ try {
 | `LINEUP_ENTRIES` / `findLineupEntry(day, entries?)` | 라인업 문구 데이터와 일차 조회 함수 |
 | `lineupStatement(entry)` / `favoriteStatement(favorite)` | 한국어 라인업·즐겨찾기 문장 렌더러 |
 | `DAY_SUFFIX` / `LINEUP_PREFIX` | `일차`, `국민대 라인업` 문구 상수 |
-| `Profile` / `LineupEntry` / `FestivalContent` | 콘텐츠 모델 타입 (`src/content/types.ts`) |
+| `Profile` / `LineupEntry` / `LineupEntryInput` / `FestivalContent` / `PartialFestivalContent` | 콘텐츠 모델 타입 (`src/content/types.ts`); 입력·부분 콘텐츠 변형 포함 |
 | `DEFAULT_CONTENT` / `loadContent()` | README 사본과 이를 반환하는 서비스 로더 |
 | `parseContent(text, fieldPath?)` | JSON 문자열을 파싱·검증해 정규화된 콘텐츠로 반환합니다. |
 | `loadContentFromFile(path)` | JSON 파일을 읽어 검증합니다. 읽기 실패는 `ContentLoadError` 입니다. |
 | `normalizeContent(content?)` | 콘텐츠를 검증·정규화한 사본을 반환합니다. |
+| `normalizeContentWithFallback(content?)` | 누락된 `profile` / `lineup` 만 기본 README 콘텐츠로 채워 정규화합니다. |
 | `renderIntro(content?)` / `renderLineup(content?)` / `renderContent(content?)` | 소개 블록, 라인업 블록, 전체 블록을 렌더링합니다. |
 | `formatContentError(error)` | 오류를 필드 경로·코드가 포함된 스택 없는 한 줄로 포맷합니다. |
 | `ContentLoadError` | 콘텐츠 소스(파일)를 읽지 못했을 때의 오류입니다. |
