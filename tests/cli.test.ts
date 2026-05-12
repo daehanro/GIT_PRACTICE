@@ -11,6 +11,11 @@ import {
   runCli,
 } from '../src/cli.ts';
 import type { CliIo } from '../src/cli.ts';
+import {
+  BOUNDARY_FIXTURE_FILE,
+  EXPECTED_BOUNDARY_LINES,
+  INVALID_FIXTURE_FILES,
+} from './fixtures/content.fixtures.ts';
 
 const fixture = (name: string): string =>
   fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
