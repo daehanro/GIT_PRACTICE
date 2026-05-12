@@ -234,3 +234,57 @@ describe('cli entry point', () => {
     assert.ok(!result.stderr.includes('node:internal'));
   });
 });
+
+describe('cli fixtures', () => {
+  it('renders the boundary fixture file with both day boundaries', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(
+      runCli(['all', '--file', fixture(BOUNDARY_FIXTURE_FILE)], io),
+      CLI_EXIT_CODES.ok,
+    );
+    assert.deepEqual(stdout, [EXPECTED_BOUNDARY_LINES.join('\n')]);
+    assert.deepEqual(stderr, []);
+  });
+
+  it('reads the boundary fixture through the -f short option', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(
+      runCli(['lineup', '-f', fixture(BOUNDARY_FIXTURE_FILE)], io),
+      CLI_EXIT_CODES.ok,
+    );
+    assert.deepEqual(stdout, [EXPECTED_BOUNDARY_LINES.slice(3).join('\n')]);
+    assert.deepEqual(stderr, []);
+  });
+
+  it('renders only the intro for a JSON file', () => {
+    const { io, stdout, stderr } = createIo();
+
+    assert.equal(runCli(['intro', '--file', fixture('content.json')], io), CLI_EXIT_CODES.ok);
+    assert.deepEqual(stdout, ['안녕하세요 반갑습니다.\n저는 대한입니다.']);
+    assert.deepEqual(stderr, []);
+  });
+
+  for (const invalid of INVALID_FIXTURE_FILES) {
+    it(`prints the exact single-line error for ${invalid.file}`, () => {
+      const { io, stdout, stderr } = createIo();
+
+      assert.equal(runCli(['--file', fixture(invalid.file)], io), CLI_EXIT_CODES.failure);
+      assert.deepEqual(stdout, []);
+      assert.deepEqual(stderr, [`Error: ${invalid.expected.cliLine}`]);
+    });
+  }
+
+  it('prints the boundary fixture from the process entry point', () => {
+    const result = spawnSync(
+      process.execPath,
+      [cliPath, '--file', fixture(BOUNDARY_FIXTURE_FILE)],
+      { encoding: 'utf8' },
+    );
+
+    assert.equal(result.status, 0);
+    assert.equal(result.stdout, `${EXPECTED_BOUNDARY_LINES.join('\n')}\n`);
+    assert.equal(result.stderr, '');
+  });
+});
