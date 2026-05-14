@@ -304,3 +304,42 @@ describe('formatContentError', () => {
     assert.equal(formatContentError(undefined), 'unexpected error: undefined');
   });
 });
+
+describe('content fixtures', () => {
+  it('parses the valid and boundary fixtures as JSON text', () => {
+    assert.deepEqual(parseContent(JSON.stringify(VALID_CONTENT)), EXPECTED_VALID_CONTENT);
+    assert.deepEqual(parseContent(JSON.stringify(BOUNDARY_CONTENT)), EXPECTED_BOUNDARY_CONTENT);
+  });
+
+  it('loads the boundary fixture file and normalises every boundary value', () => {
+    const loaded = loadContentFromFile(fixture(BOUNDARY_FIXTURE_FILE));
+
+    assert.deepEqual(loaded, EXPECTED_BOUNDARY_FILE_CONTENT);
+  });
+
+  it('renders the boundary fixture into the expected README lines', () => {
+    const loaded = loadContentFromFile(fixture(BOUNDARY_FIXTURE_FILE));
+
+    assert.equal(renderContent(loaded), EXPECTED_BOUNDARY_LINES.join('\n'));
+    assert.equal(renderLineup(loaded), EXPECTED_BOUNDARY_LINES.slice(3).join('\n'));
+    assert.equal(renderIntro(loaded), EXPECTED_BOUNDARY_LINES.slice(0, 2).join('\n'));
+  });
+
+  for (const invalid of INVALID_FIXTURE_FILES) {
+    it(`reports the exact error for ${invalid.file}`, () => {
+      assert.throws(
+        () => loadContentFromFile(fixture(invalid.file)),
+        (error: unknown) => {
+          assert.ok(error instanceof Error, 'expected an Error instance');
+          assert.equal(error.name, invalid.expected.errorName);
+          assert.ok(isValidationError(error));
+          assert.equal(error.code, invalid.expected.code);
+          assert.equal(error.fieldPath, invalid.expected.fieldPath);
+          assert.equal(error.detail, invalid.expected.detail);
+          assert.equal(error.message, invalid.expected.message);
+          return true;
+        },
+      );
+    });
+  }
+});
