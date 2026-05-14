@@ -20,6 +20,16 @@ import {
   renderIntro,
   renderLineup,
 } from '../src/services/contentService.ts';
+import {
+  BOUNDARY_CONTENT,
+  BOUNDARY_FIXTURE_FILE,
+  EXPECTED_BOUNDARY_CONTENT,
+  EXPECTED_BOUNDARY_FILE_CONTENT,
+  EXPECTED_BOUNDARY_LINES,
+  EXPECTED_VALID_CONTENT,
+  INVALID_FIXTURE_FILES,
+  VALID_CONTENT,
+} from './fixtures/content.fixtures.ts';
 
 const fixture = (name: string): string =>
   fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url));
