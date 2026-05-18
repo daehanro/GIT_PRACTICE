@@ -93,3 +93,75 @@ export const BOUNDARY_CONTENT: FestivalContent = {
 };
 
 /** Expected `validateContent` output for {@link BOUNDARY_CONTENT}. */
+export const EXPECTED_BOUNDARY_CONTENT: NormalizedFestivalContent = {
+  profile: {
+    greeting: BOUNDARY_TEXT,
+    introduction: BOUNDARY_TEXT,
+    name: BOUNDARY_NAME,
+  },
+  lineup: [
+    { day: MIN_DAY, artists: BOUNDARY_ARTISTS, favorite: BOUNDARY_FAVORITE },
+    { day: MAX_DAY, artists: ['Kiss of Life', '빈지노'], favorite: 'Kiss of Life' },
+  ],
+};
+
+/** Exact failure one invalid fixture must trigger. */
+export interface ExpectedFieldError {
+  /** `name` of the thrown error, e.g. `OutOfRangeError`. */
+  readonly errorName: string;
+  /** Machine-readable error code, e.g. `out-of-range`. */
+  readonly code: ValidationErrorCode;
+  /** Dotted path of the offending field. */
+  readonly fieldPath: string;
+  /** Explanation without the `fieldPath: ` prefix; also the plain issue detail. */
+  readonly detail: string;
+  /** Full `fieldPath: detail` message, or `detail` when the path is empty. */
+  readonly message: string;
+  /** Single-line CLI rendering including the `(code)` suffix. */
+  readonly cliLine: string;
+}
+
+/** Builds the expected failure for one invalid fixture. */
+function expectedFieldError(
+  errorName: string,
+  code: ValidationErrorCode,
+  fieldPath: string,
+  detail: string,
+): ExpectedFieldError {
+  return {
+    errorName,
+    code,
+    fieldPath,
+    detail,
+    message: fieldPath.length === 0 ? detail : `${fieldPath}: ${detail}`,
+    cliLine: formatValidationIssue({ fieldPath, code, detail }),
+  };
+}
+
+/** Wraps one or more lineup rows in otherwise valid content. */
+function withLineup(...lineup: unknown[]): unknown {
+  return { profile: FIXTURE_PROFILE, lineup };
+}
+
+/** Wraps a profile override in otherwise valid content. */
+function withProfile(profile: unknown): unknown {
+  return { profile, lineup: [] };
+}
+
+/** Invalid content paired with the exact error the validators must throw. */
+export interface InvalidContentCase {
+  /** Short description used as the test title. */
+  readonly name: string;
+  /** Invalid input handed to `validateContent` and `collectContentIssues`. */
+  readonly input: unknown;
+  /** Exact error expected from `validateContent`. */
+  readonly expected: ExpectedFieldError;
+}
+
+/**
+ * One invalid case per validation rule.
+ *
+ * Every case is shaped so that `validateContent` throws exactly the expected
+ * error and `collectContentIssues` reports exactly the matching plain issue,
+ * which keeps both traversal paths honest against the same fixture data.
+ */
