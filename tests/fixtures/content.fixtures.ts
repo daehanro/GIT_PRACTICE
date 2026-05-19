@@ -165,3 +165,268 @@ export interface InvalidContentCase {
  * error and `collectContentIssues` reports exactly the matching plain issue,
  * which keeps both traversal paths honest against the same fixture data.
  */
+export const INVALID_CONTENT_CASES: readonly InvalidContentCase[] = [
+  {
+    name: 'non-object content',
+    input: null,
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content',
+      'must be an object, received null',
+    ),
+  },
+  {
+    name: 'array content',
+    input: [],
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content',
+      'must be an object, received an array',
+    ),
+  },
+  {
+    name: 'missing profile',
+    input: { lineup: [] },
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.profile',
+      'must be an object, received undefined',
+    ),
+  },
+  {
+    name: 'non-object profile',
+    input: withProfile(null),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.profile',
+      'must be an object, received null',
+    ),
+  },
+  {
+    name: 'missing lineup',
+    input: { profile: FIXTURE_PROFILE },
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup',
+      'must be an array, received undefined',
+    ),
+  },
+  {
+    name: 'non-array lineup',
+    input: { profile: FIXTURE_PROFILE, lineup: 'nope' },
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup',
+      'must be an array, received string ("nope")',
+    ),
+  },
+  {
+    name: 'blank greeting',
+    input: withProfile({ ...FIXTURE_PROFILE, greeting: '  ' }),
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.profile.greeting',
+      'must not be blank',
+    ),
+  },
+  {
+    name: 'blank profile name',
+    input: withProfile({ ...FIXTURE_PROFILE, name: '\t' }),
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.profile.name',
+      'profile name must not be blank',
+    ),
+  },
+  {
+    name: 'oversized greeting',
+    input: withProfile({ ...FIXTURE_PROFILE, greeting: OVERSIZED_TEXT }),
+    expected: expectedFieldError(
+      'FieldTooLongError',
+      'too-long',
+      'content.profile.greeting',
+      `must be at most ${MAX_TEXT_LENGTH} characters, received ${MAX_TEXT_LENGTH + 1}`,
+    ),
+  },
+  {
+    name: 'oversized profile name',
+    input: withProfile({ ...FIXTURE_PROFILE, name: OVERSIZED_NAME }),
+    expected: expectedFieldError(
+      'FieldTooLongError',
+      'too-long',
+      'content.profile.name',
+      `profile name must be at most ${MAX_NAME_LENGTH} characters, received ${MAX_NAME_LENGTH + 1}`,
+    ),
+  },
+  {
+    name: 'non-object lineup row',
+    input: withLineup(null),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0]',
+      'must be an object, received null',
+    ),
+  },
+  {
+    name: 'day below the supported range',
+    input: withLineup({ day: MIN_DAY - 1, artists: ['빈지노'], favorite: null }),
+    expected: expectedFieldError(
+      'OutOfRangeError',
+      'out-of-range',
+      'content.lineup[0].day',
+      `must be between ${MIN_DAY} and ${MAX_DAY}, received ${MIN_DAY - 1}`,
+    ),
+  },
+  {
+    name: 'day above the supported range',
+    input: withLineup({ day: MAX_DAY + 1, artists: ['빈지노'], favorite: null }),
+    expected: expectedFieldError(
+      'OutOfRangeError',
+      'out-of-range',
+      'content.lineup[0].day',
+      `must be between ${MIN_DAY} and ${MAX_DAY}, received ${MAX_DAY + 1}`,
+    ),
+  },
+  {
+    name: 'non-integer day',
+    input: withLineup({ day: 1.5, artists: ['빈지노'], favorite: null }),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0].day',
+      'must be an integer, received number (1.5)',
+    ),
+  },
+  {
+    name: 'string day',
+    input: withLineup({ day: '1', artists: ['빈지노'], favorite: null }),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0].day',
+      'must be an integer, received string ("1")',
+    ),
+  },
+  {
+    name: 'non-array artists',
+    input: withLineup({ day: 1, artists: '빈지노', favorite: null }),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0].artists',
+      'must be an array, received string ("빈지노")',
+    ),
+  },
+  {
+    name: 'empty artists',
+    input: withLineup({ day: 1, artists: [], favorite: null }),
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.lineup[0].artists',
+      'must contain at least one artist',
+    ),
+  },
+  {
+    name: 'too many artists',
+    input: withLineup({ day: 1, artists: OVERSIZED_ARTISTS, favorite: null }),
+    expected: expectedFieldError(
+      'OutOfRangeError',
+      'out-of-range',
+      'content.lineup[0].artists',
+      `must contain at most ${MAX_ARTISTS_PER_DAY} artists, received ${MAX_ARTISTS_PER_DAY + 1}`,
+    ),
+  },
+  {
+    name: 'blank artist name',
+    input: withLineup({ day: 1, artists: ['빈지노', '   '], favorite: null }),
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.lineup[0].artists[1]',
+      'artist name must not be blank',
+    ),
+  },
+  {
+    name: 'non-string artist name',
+    input: withLineup({ day: 1, artists: ['빈지노', 42], favorite: null }),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0].artists[1]',
+      'must be a string, received number (42)',
+    ),
+  },
+  {
+    name: 'oversized artist name',
+    input: withLineup({ day: 1, artists: ['빈지노', OVERSIZED_NAME], favorite: null }),
+    expected: expectedFieldError(
+      'FieldTooLongError',
+      'too-long',
+      'content.lineup[0].artists[1]',
+      `artist name must be at most ${MAX_NAME_LENGTH} characters, received ${MAX_NAME_LENGTH + 1}`,
+    ),
+  },
+  {
+    name: 'duplicate artist',
+    input: withLineup({ day: 1, artists: ['최예나', '이영지', ' 최예나 '], favorite: null }),
+    expected: expectedFieldError(
+      'DuplicateArtistError',
+      'duplicate-artist',
+      'content.lineup[0].artists[2]',
+      'duplicate artist in lineup: 최예나 (first seen at content.lineup[0].artists[0])',
+    ),
+  },
+  {
+    name: 'malformed favourite',
+    input: withLineup({ day: 1, artists: ['빈지노'], favorite: 7 }),
+    expected: expectedFieldError(
+      'InvalidTypeError',
+      'invalid-type',
+      'content.lineup[0].favorite',
+      'must be a string or null, received number (7)',
+    ),
+  },
+  {
+    name: 'blank favourite',
+    input: withLineup({ day: 1, artists: ['빈지노'], favorite: '  ' }),
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.lineup[0].favorite',
+      'favourite artist must not be blank',
+    ),
+  },
+  {
+    name: 'oversized favourite',
+    input: withLineup({ day: 1, artists: ['빈지노'], favorite: OVERSIZED_NAME }),
+    expected: expectedFieldError(
+      'FieldTooLongError',
+      'too-long',
+      'content.lineup[0].favorite',
+      `favourite artist must be at most ${MAX_NAME_LENGTH} characters, received ${MAX_NAME_LENGTH + 1}`,
+    ),
+  },
+  {
+    name: 'duplicate festival day',
+    input: withLineup(
+      { day: 1, artists: ['빈지노'], favorite: null },
+      { day: 1, artists: ['최예나'], favorite: null },
+    ),
+    expected: expectedFieldError(
+      'DuplicateDayError',
+      'duplicate-day',
+      'content.lineup[1].day',
+      'duplicate festival day in content: 1 (first listed at content.lineup[0].day)',
+    ),
+  },
+];
