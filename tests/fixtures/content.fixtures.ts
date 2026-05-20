@@ -430,3 +430,11 @@ export const INVALID_CONTENT_CASES: readonly InvalidContentCase[] = [
     ),
   },
 ];
+
+/** JSON fixture file that must fail validation, with the exact error it triggers. */
+export interface InvalidFixtureFile {
+  /** Fixture file name under `tests/fixtures/`. */
+  readonly file: string;
+  /** Exact error name, code, path and detail thrown by `loadContentFromFile`. */
+  readonly expected: ExpectedFieldError;
+}
