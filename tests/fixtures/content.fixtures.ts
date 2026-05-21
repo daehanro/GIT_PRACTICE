@@ -438,3 +438,57 @@ export interface InvalidFixtureFile {
   /** Exact error name, code, path and detail thrown by `loadContentFromFile`. */
   readonly expected: ExpectedFieldError;
 }
+
+/** Invalid JSON fixture files consumed by the service and CLI tests. */
+export const INVALID_FIXTURE_FILES: readonly InvalidFixtureFile[] = [
+  {
+    file: 'invalid-content.json',
+    expected: expectedFieldError(
+      'OutOfRangeError',
+      'out-of-range',
+      'content.lineup[0].day',
+      `must be between ${MIN_DAY} and ${MAX_DAY}, received 9`,
+    ),
+  },
+  {
+    file: 'duplicate-day-content.json',
+    expected: expectedFieldError(
+      'DuplicateDayError',
+      'duplicate-day',
+      'content.lineup[1].day',
+      'duplicate festival day in content: 2 (first listed at content.lineup[0].day)',
+    ),
+  },
+  {
+    file: 'empty-artists-content.json',
+    expected: expectedFieldError(
+      'EmptyValueError',
+      'empty-value',
+      'content.lineup[0].artists',
+      'must contain at least one artist',
+    ),
+  },
+];
+
+/** Fixture file name of the valid boundary content read by the service and CLI tests. */
+export const BOUNDARY_FIXTURE_FILE = 'boundary-content.json';
+
+/** Expected normalised content of `boundary-content.json`. */
+export const EXPECTED_BOUNDARY_FILE_CONTENT: NormalizedFestivalContent = {
+  profile: FIXTURE_PROFILE,
+  lineup: [
+    { day: MIN_DAY, artists: BOUNDARY_ARTISTS, favorite: BOUNDARY_FAVORITE },
+    { day: MAX_DAY, artists: ['Kiss of Life', '빈지노'], favorite: 'Kiss of Life' },
+  ],
+};
+
+/** Expected README/CLI lines rendered from `boundary-content.json`. */
+export const EXPECTED_BOUNDARY_LINES: readonly string[] = [
+  FIXTURE_PROFILE.greeting,
+  FIXTURE_PROFILE.introduction,
+  '',
+  `${LINEUP_PREFIX} ${MIN_DAY}${DAY_SUFFIX} ${BOUNDARY_ARTISTS.join(', ')}`,
+  `저는 ${BOUNDARY_FAVORITE} 좋아합니다.`,
+  `${LINEUP_PREFIX} ${MAX_DAY}${DAY_SUFFIX} Kiss of Life, 빈지노`,
+  '저는 Kiss of Life 좋아합니다.',
+];
