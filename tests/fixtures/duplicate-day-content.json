@@ -1,0 +1,19 @@
+{
+  "profile": {
+    "greeting": "안녕하세요 반갑습니다.",
+    "introduction": "저는 대한입니다.",
+    "name": "대한"
+  },
+  "lineup": [
+    {
+      "day": 2,
+      "artists": ["빈지노"],
+      "favorite": null
+    },
+    {
+      "day": 2,
+      "artists": ["최예나"],
+      "favorite": "최예나"
+    }
+  ]
+}
