@@ -34,6 +34,14 @@ import {
 } from '../src/core/validateContent.ts';
 import * as index from '../src/index.ts';
 import { CONTENT, PROFILE } from '../src/index.ts';
+import {
+  BOUNDARY_CONTENT,
+  BOUNDARY_TEXT,
+  EXPECTED_BOUNDARY_CONTENT,
+  EXPECTED_VALID_CONTENT,
+  INVALID_CONTENT_CASES,
+  VALID_CONTENT,
+} from './fixtures/content.fixtures.ts';
 
 type FieldErrorConstructor = new (fieldPath: string, detail: string) => Error;
 
