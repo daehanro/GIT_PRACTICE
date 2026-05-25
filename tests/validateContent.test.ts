@@ -690,3 +690,59 @@ describe('boundary and aggregation re-exports', () => {
     assert.equal(index.assertValidContent, assertValidContent);
   });
 });
+
+describe('valid and boundary fixtures', () => {
+  it('normalises the valid fixture to the expected content', () => {
+    assert.deepEqual(validateContent(VALID_CONTENT), EXPECTED_VALID_CONTENT);
+    assert.deepEqual(collectContentIssues(VALID_CONTENT), []);
+  });
+
+  it('accepts the boundary fixture exactly at every documented limit', () => {
+    const result = validateContent(BOUNDARY_CONTENT);
+
+    assert.deepEqual(result, EXPECTED_BOUNDARY_CONTENT);
+    assert.equal(result.profile.greeting, BOUNDARY_TEXT);
+    assert.equal(result.profile.greeting.length, MAX_TEXT_LENGTH);
+    assert.equal(result.profile.introduction.length, MAX_TEXT_LENGTH);
+    assert.equal(result.profile.name.length, MAX_NAME_LENGTH);
+    assert.equal(result.lineup[0]?.day, MIN_DAY);
+    assert.equal(result.lineup[0]?.artists.length, MAX_ARTISTS_PER_DAY);
+    assert.equal(result.lineup[1]?.day, MAX_DAY);
+    assert.equal(result.lineup[1]?.favorite, 'Kiss of Life');
+    assert.deepEqual(collectContentIssues(BOUNDARY_CONTENT), []);
+  });
+});
+
+describe('invalid content fixtures', () => {
+  for (const fixtureCase of INVALID_CONTENT_CASES) {
+    it(`rejects ${fixtureCase.name} with its exact error`, () => {
+      const { expected } = fixtureCase;
+      const error = captureError(() => validateContent(fixtureCase.input));
+
+      assert.ok(error instanceof Error, 'expected an Error instance');
+      assert.equal(error.name, expected.errorName);
+      assert.ok(isValidationError(error));
+      assert.equal(error.code, expected.code);
+      assert.equal(error.fieldPath, expected.fieldPath);
+      assert.equal(error.detail, expected.detail);
+      assert.equal(error.message, expected.message);
+
+      assert.deepEqual(collectContentIssues(fixtureCase.input), [
+        { fieldPath: expected.fieldPath, code: expected.code, detail: expected.detail },
+      ]);
+    });
+  }
+
+  it('covers every validation error code with at least one fixture', () => {
+    const codes = INVALID_CONTENT_CASES.map((fixtureCase) => fixtureCase.expected.code);
+
+    assert.deepEqual([...new Set(codes)].sort(), [
+      'duplicate-artist',
+      'duplicate-day',
+      'empty-value',
+      'invalid-type',
+      'out-of-range',
+      'too-long',
+    ]);
+  });
+});
