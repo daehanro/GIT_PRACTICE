@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Validation now treats every whitespace-only flavour (tabs, newlines, `\u00a0`, `\u3000`, BOM) as blank, measures length after trimming and whitespace collapsing, and rejects artist lists longer than `MAX_ARTISTS_PER_DAY`; existing README content stays within every limit.
 - `formatContentError` now delegates single-field errors to `formatValidationIssue` (unchanged output) and returns the readable message of `AggregateValidationError`; `describeValue` reports functions as `a function` and other values as `an object`.
 - `validateContent` stays strict (first error wins) while `assertValidContent` / `collectContentIssues` provide the aggregated view, so existing callers keep their typed single-error behaviour.
+- `package.json` adds a `test:coverage` script (`node --test --experimental-test-coverage` with `95%` line / `90%` branch / `95%` function thresholds) alongside `test` and `test:watch`; no test command was renamed or removed.
 
 ### Documentation
 - `README.md` keeps describing the project and now documents the layout and the available npm scripts.
