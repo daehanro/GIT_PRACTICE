@@ -44,7 +44,14 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
     ├── errors.test.ts           # 검증 오류 계층과 필드 경로 테스트
     ├── validateContent.test.ts  # 콘텐츠 검증·정규화 및 경계값 테스트
     ├── aggregateValidation.test.ts # 다중 오류 집계·폴백·BOM 처리 테스트
-    └── fixtures/                # CLI·서비스 테스트용 JSON 콘텐츠 픽스처
+    └── fixtures/                # CLI·서비스·검증 테스트용 픽스처 모음
+        ├── content.fixtures.ts  # 타입 지정 픽스처: 정상·경계 콘텐츠와 오류 케이스별 기대 메시지
+        ├── content.json         # 정상 콘텐츠 (공백·대소문자 정규화 확인용)
+        ├── boundary-content.json # 경계값 콘텐츠 (1일차·5일차, 하루 최대 20명, 즐겨찾기 정규화)
+        ├── invalid-content.json # 지원 범위를 벗어난 day (out-of-range)
+        ├── duplicate-day-content.json # 중복 축제 일자 (duplicate-day)
+        ├── empty-artists-content.json # 빈 아티스트 목록 (empty-value)
+        └── broken-content.json  # 잘못된 JSON 구문
 ```
 
 ## 시작하기 (Getting started)
