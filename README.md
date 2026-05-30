@@ -59,6 +59,7 @@ README.md 가 이 프로젝트의 **단일 진실 공급원(source of truth)** �
 ```bash
 npm test          # 전체 단위 테스트 실행
 npm run test:watch  # 파일 변경을 감시하며 테스트 실행
+npm run test:coverage  # 커버리지 보고서 출력 (라인 95% / 브랜치 90% / 함수 95% 하한)
 npm run typecheck   # 타입 검사만 수행 (tsc --noEmit)
 npm run cli         # 기본 콘텐츠(README 사본) 렌더링
 npm run cli -- intro    # 자기소개 블록만 출력
