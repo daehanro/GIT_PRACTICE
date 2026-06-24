@@ -49,6 +49,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` documents the service layer and CLI: updated directory layout (`src/services/contentService.ts`, `src/cli.ts`, test fixtures), npm scripts (`cli`, `start`), CLI commands/exit-code table, the content service example and the expanded public API table.
 - `README.md` documents the boundary validation additions: the `too-long` error code, `FieldTooLongError`, the text/name/artist-count limits, multi-error aggregation with `collectContentIssues` / `assertValidContent` / `AggregateValidationError`, the `normalizeContentWithFallback` defaults, BOM-tolerant `parseContent` and the new API table rows (`replace`-free, Korean intro copy untouched).
 - `README.md` documents the expanded `tests/fixtures/` layout (typed `content.fixtures.ts` plus the boundary, duplicate-day and empty-artists JSON fixtures) and the new `npm run test:coverage` script in the getting-started section.
+- New `docs/architecture.md` describing the design principles, module layers and boundaries (`content` / `core` / `services` / entry points), the dependency direction, per-module responsibilities, data flows (default render, JSON file render, aggregated validation), the error model table, the test architecture and a checklist for extending the project.
+- `README.md` now links `docs/architecture.md`, lists it in the directory layout, documents the prerequisites and npm script reference (test, coverage thresholds, typecheck, CLI), summarizes the layered architecture and adds an error-handling reference table with the CLI error boundary and exit codes.
 - Initial changelog baseline created.
 
 ## [0.1.0] - 2025-07-26
