@@ -29,3 +29,59 @@
 | 진입점 | `src/index.ts` | 공개 파사드. 콘텐츠·코어·서비스 API 재수출 + 도메인 헬퍼(`createLineup`, `findFavorite`, `formatLineup`, `lineupFromEntry`, `createLineups`, `formatContent`, `CONTENT`) | `content/*`, `core/*`, `services/contentService` |
 | 진입점 | `src/cli.ts` | 인자 파싱(`parseCliArgs`), 실행(`runCli`), 도움말(`USAGE_TEXT`), 종료 코드(`CLI_EXIT_CODES`), 최상위 오류 경계 | `services/contentService`, `core/errors`(`describeValue`), `content/types`, `node:path`, `node:url` |
 
+### 의존 방향
+
+의존성은 항상 아래 방향(진입점 → 서비스 → 콘텐츠/코어)으로만 흐르며, 역방향 import 나 순환 의존은 없습니다.
+
+```text
+[진입점]  src/cli.ts  ·  src/index.ts (공개 파사드 / 재수출)
+                 │
+                 ▼
+[서비스]  src/services/contentService.ts
+                 │
+        ┌────────┴─────────┐
+        ▼                  ▼
+[콘텐츠] src/content/   [코어] src/core/validateContent.ts
+         profile.ts              │
+         lineup.ts               ▼
+              │          src/core/errors.ts
+              └──────▶ src/content/types.ts (타입 전용)
+```
+
+실제 import 기준으로 `content/profile.ts` 는 `core/validateContent` 와 `content/types`(타입)를,
+`content/lineup.ts` 는 `core/validateContent`·`core/errors`·`content/types`(타입)를,
+`core/validateContent.ts` 는 `core/errors` 와 `content/types`(타입)를 참조합니다.
+`src/services/contentService.ts` 는 콘텐츠·코어 모듈과 `node:fs` 를 사용하고, `src/cli.ts` 는 서비스와
+`core/errors`(`describeValue`), `node:path` / `node:url` 만 사용합니다.
+
+- `core/errors.ts` 와 `content/types.ts` 는 최하위 모듈로, 다른 프로젝트 모듈을 import 하지 않습니다.
+- `core/validateContent.ts` 는 `content/types.ts` 만 타입으로 참조하며 `services/` 나 `content/profile.ts`,
+  `content/lineup.ts` 를 알지 못합니다.
+- `content/profile.ts` 와 `content/lineup.ts` 는 서로를 참조하지 않으며, 검증 규칙을 중복 구현하지 않고
+  `core/validateContent.ts` 의 헬퍼를 재사용합니다.
+- `services/contentService.ts` 가 콘텐츠와 코어를 조합하는 유일한 계층입니다.
+- `src/index.ts` 는 로직을 새로 만들지 않고 재수출과 도메인 파사드만 담당합니다.
+- `src/cli.ts` 는 서비스만 호출하며 검증 규칙을 직접 구현하지 않습니다.
+
+## 모듈별 책임 상세
+
+### `src/core/errors.ts` — 오류 모델
+
+- 오류 클래스: `InvalidTypeError`(`TypeError`), `OutOfRangeError` / `FieldTooLongError` / `EmptyValueError`
+  (`RangeError`), `DuplicateArtistError`, `DuplicateDayError`, 집계용 `AggregateValidationError`.
+- 모든 단일 필드 오류는 `code`, `fieldPath`, `detail` 을 노출하고 메시지는 `fieldPath: detail` 형식입니다.
+- `ContentValidationError` 는 공용 `instanceof` 대상이고, 내부 `WeakSet` 브랜딩으로 `isValidationError`
+  타입 가드를 제공합니다. `AggregateValidationError` 는 의도적으로 브랜딩하지 않으므로
+  `isValidationError` 는 `false`, `isAggregateValidationError` 는 `true` 입니다.
+- `describeValue` 와 `joinPath` 는 오류 메시지와 필드 경로 생성을 위한 공용 헬퍼입니다.
+
+### `src/core/validateContent.ts` — 검증 파이프라인
+
+- `normalizeName` 은 앞뒤 공백 제거와 내부 연속 공백(스페이스, 탭, 줄바꿈, `\u00a0`, `\u3000` 포함) 축약을 수행합니다.
+- 단일 필드 검증기: `validateText`, `validateArtistName`, `validateProfile`, `validateDay`, `validateFavorite`.
+- 구조 검증기: `validateLineupEntry`, `validateLineupEntries`, `validateContent`.
+- 집계 검증기: `collectContentIssues` 는 첫 오류에서 멈추지 않고 `ValidationIssue[]` 를 모으며,
+  `assertValidContent` 는 같은 수집 결과를 `AggregateValidationError` 하나로 던집니다.
+- `validateContent` 는 엄격 모드(첫 오류 즉시 throw)로 동작하며 정규화된 새 객체
+  (`NormalizedFestivalContent`)를 반환합니다.
+
